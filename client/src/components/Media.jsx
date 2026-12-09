@@ -1,6 +1,37 @@
 import { useEffect, useRef, useState } from 'react';
 import { mediaType, youtubeId } from '../../../shared/media.js';
 
+// Video tải lên: không cho trình duyệt tự mở toàn màn hình (vuốt trên mobile hay kích hoạt nhầm);
+// chỉ nút toàn màn hình riêng ở góc mới mở.
+const Video = ({ videoRef, src, alt, ...rest }) => {
+  const local = useRef(null);
+  const ref = videoRef || local;
+  const full = () => {
+    const v = ref.current;
+    if (!v) return;
+    if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
+    else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+  };
+  return (
+    <div className="video vbox">
+      <video
+        ref={ref}
+        src={src}
+        controls
+        controlsList="nofullscreen noremoteplayback"
+        disablePictureInPicture
+        playsInline
+        preload="metadata"
+        aria-label={alt || 'Video sản phẩm'}
+        {...rest}
+      />
+      <button type="button" className="vfs" onClick={full} aria-label="Xem toàn màn hình">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+      </button>
+    </div>
+  );
+};
+
 // Video tự phát khi lọt vào khung nhìn, ra khỏi khung thì dừng.
 // Trình duyệt chỉ cho tự phát khi tắt tiếng, khách bấm loa để nghe.
 function AutoMedia({ src, alt }) {
@@ -23,7 +54,7 @@ function AutoMedia({ src, alt }) {
   }, [src, youtube]);
 
   if (!youtube) {
-    return <video ref={ref} className="video" src={src} controls muted loop playsInline preload="metadata" aria-label={alt || 'Video sản phẩm'} />;
+    return <Video videoRef={ref} src={src} alt={alt} muted loop />;
   }
   const id = youtubeId(src);
   return (
@@ -57,7 +88,7 @@ export default function Media({ src, alt = '', className, eager, autoPlay }) {
     );
   }
   if (type === 'video') {
-    return <video className="video" src={src} controls playsInline preload="metadata" aria-label={alt || 'Video sản phẩm'} />;
+    return <Video src={src} alt={alt} />;
   }
   return <img src={src} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} draggable="false" />;
 }

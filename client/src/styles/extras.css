@@ -26,6 +26,10 @@ a.logo { text-decoration: none; }
 .embed { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
 .video { display: block; width: 100%; max-height: 80vh; background: #000; }
 .slide .embed, .slide .video { height: 100%; aspect-ratio: auto; object-fit: contain; background: #000; }
+.vbox { position: relative; overflow: hidden; }
+.vbox video { display: block; width: 100%; height: 100%; max-height: inherit; object-fit: contain; background: #000; touch-action: pan-y; }
+.vfs { position: absolute; top: 8px; right: 8px; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; cursor: pointer; }
+.vfs:hover { background: rgba(0, 0, 0, .75); }
 .gallery .embed, .gallery .video { flex: 0 0 46%; min-width: 0; aspect-ratio: 3 / 4; border-radius: 14px; }
 .story { max-width: 720px; margin: 22px auto 0; }
 .story h3 { font-size: 18px; margin-bottom: 6px; }
