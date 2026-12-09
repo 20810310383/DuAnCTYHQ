@@ -94,7 +94,7 @@ export default function PhotoCarousel({ items, name, pair }) {
                 className={`carousel-item${image ? ' zoomable' : ''}`}
                 onClick={image ? () => { setPaused(false); setZoom(photos.indexOf(p)); } : undefined}
               >
-                <Photo src={p.src} alt={p.caption || name} caption={p.caption} autoPlay={pair} />
+                <Photo src={p.src} alt={p.caption || name} autoPlay={pair} />
               </div>
             );
           })}
