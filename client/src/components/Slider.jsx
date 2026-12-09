@@ -93,7 +93,7 @@ export default function Slider({ slides }) {
               onClick={mediaType(s.src) === 'image' ? () => enlarge(s) : undefined}
             >
               {/* Tải sẵn ảnh liền kề để vuốt tới không bị trắng */}
-              <Media src={s.src} alt={s.title} className={s.fit} eager={i < 2 || Math.abs(i - index) <= 1} />
+              <Media src={s.src} alt={s.title} className={s.fit} autoPlay eager={i < 2 || Math.abs(i - index) <= 1} />
               {mediaType(s.src) === 'image' && (s.title || s.text) && (
                 <figcaption>
                   <b>{s.title}</b>

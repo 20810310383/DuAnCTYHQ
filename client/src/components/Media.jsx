@@ -6,12 +6,39 @@ import { mediaType, youtubeId } from '../../../shared/media.js';
 const Video = ({ videoRef, src, alt, ...rest }) => {
   const local = useRef(null);
   const ref = videoRef || local;
+  const allowed = useRef(false); // chỉ true khi khách bấm nút toàn màn hình
   const full = () => {
     const v = ref.current;
     if (!v) return;
-    if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
+    allowed.current = true;
+    if (v.requestFullscreen) v.requestFullscreen().catch(() => { allowed.current = false; });
     else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
   };
+
+  // Trình duyệt tự mở toàn màn hình (vuốt, xoay ngang, iOS khi phát...) thì đóng ngay.
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return undefined;
+    v.setAttribute('webkit-playsinline', '');
+    const leave = () => {
+      if (allowed.current) return;
+      if (document.fullscreenElement === v) document.exitFullscreen?.().catch(() => {});
+      else if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen?.();
+    };
+    const closed = () => {
+      if (!document.fullscreenElement && !v.webkitDisplayingFullscreen) allowed.current = false;
+    };
+    v.addEventListener('webkitbeginfullscreen', leave);
+    v.addEventListener('webkitendfullscreen', closed);
+    document.addEventListener('fullscreenchange', leave);
+    document.addEventListener('fullscreenchange', closed);
+    return () => {
+      v.removeEventListener('webkitbeginfullscreen', leave);
+      v.removeEventListener('webkitendfullscreen', closed);
+      document.removeEventListener('fullscreenchange', leave);
+      document.removeEventListener('fullscreenchange', closed);
+    };
+  }, [ref]);
   return (
     <div className="video vbox">
       <video
@@ -46,7 +73,7 @@ function AutoMedia({ src, alt }) {
       const show = entry.intersectionRatio >= 0.5;
       setVisible(show);
       if (youtube) return;
-      if (show) el.play().catch(() => {});
+      if (show) { if (el.paused && !document.fullscreenElement && !el.webkitDisplayingFullscreen) el.play().catch(() => {}); }
       else el.pause();
     }, { threshold: [0, 0.5] });
     watcher.observe(el);
