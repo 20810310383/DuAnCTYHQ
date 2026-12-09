@@ -69,6 +69,7 @@ label.addon.on { border-color: var(--red); background: #fff6f4; }
 .page-loading-anim svg { position: relative; z-index: 1; }
 @keyframes page-loading-in { from { opacity: 0; } to { opacity: 1; } }
 
-/* Video dọc: 2 video một hàng (video ngang 16:9 vẫn mỗi hàng một) */
-.avideos:not(.wide) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.avideos:not(.wide) .avideo { max-height: none; }
+/* Video dọc: slider vuốt ngang, thấy 2 video một lúc, tự phát khi hiện trong khung */
+.avideos:not(.wide) { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
+.avideos:not(.wide)::-webkit-scrollbar { display: none; }
+.avideos:not(.wide) .avideo { flex: 0 0 calc((100% - 12px) / 2); width: auto; max-height: none; margin-inline: 0; scroll-snap-align: start; }
