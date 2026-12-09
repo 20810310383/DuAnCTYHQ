@@ -8,6 +8,7 @@ import { mediaType } from '../../../shared/media.js';
 export default function Slider({ slides }) {
   const track = useRef(null);
   const touch = useRef(null);
+  const strip = useRef(null);
   const [paused, setPaused] = useState(false);
   const [current, setIndex] = useState(0);
   const index = current < slides.length ? current : 0;
@@ -30,6 +31,13 @@ export default function Slider({ slides }) {
     const box = track.current;
     if (box.clientHeight) setIndex(Math.round(box.scrollTop / box.clientHeight));
   };
+
+  // Ảnh nhỏ đang chọn luôn nằm giữa dải (chỉ cuộn dải, không cuộn trang)
+  useEffect(() => {
+    const box = strip.current;
+    const el = box?.children[index];
+    if (el) box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.clientWidth) / 2, behavior: 'smooth' });
+  }, [index]);
 
   // Rời slide video thì dừng video đó
   useEffect(() => {
@@ -120,6 +128,22 @@ export default function Slider({ slides }) {
           </>
         )}
       </div>
+      {slides.length > 1 && (
+        <div className="thumbs" ref={strip}>
+          {slides.map((s, i) => (
+            <button
+              type="button"
+              key={`${s.src}-${i}`}
+              className={i === index ? 'on' : ''}
+              aria-label={`Xem ảnh ${i + 1}`}
+              aria-current={i === index}
+              onClick={() => go(i)}
+            >
+              {mediaType(s.src) === 'image' ? <img src={s.src} alt="" loading="lazy" draggable="false" /> : <span>▶</span>}
+            </button>
+          ))}
+        </div>
+      )}
       <Lightbox images={photos.map((s) => ({ src: s.src, alt: s.title }))} index={zoom} onIndex={setZoom} onClose={closeZoom} />
     </div>
   );

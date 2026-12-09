@@ -31,5 +31,5 @@ button { cursor: pointer; border: 0; background: none; }
 .topbar { position: sticky; top: 0; z-index: 20; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3); }
 .brandbar { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 16px; background: var(--dark); }
 .nav, .preview { display: none; }
-.logo { color: var(--cream); font-weight: 800; letter-spacing: 6px; font-size: 17px; }
+.logo { color: #fff; font-weight: 900; letter-spacing: 5px; font-size: 23px; line-height: 1; text-shadow: 0 0 18px rgba(255, 190, 120, 0.35); }
 .pill-btn { background: var(--red); color: #fff; font-weight: 700; font-size: 13px; padding: 8px 18px; border-radius: 99px; }

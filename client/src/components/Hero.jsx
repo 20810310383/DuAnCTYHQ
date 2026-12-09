@@ -16,6 +16,13 @@ export default function Hero({ product }) {
 
   return (
     <section className="hero">
+      {pictures.length > 0 && <Slider key={product.slug} slides={pictures} />}
+      {videos.length > 0 && (
+        <div className="avideos">
+          {videos.map((v, i) => <AutoVideo key={`${v.src}-${i}`} src={v.src} alt={v.title} />)}
+        </div>
+      )}
+
       <div className="tags">
         {product.discountPercent > 0 && <span className="tag red">GIẢM {product.discountPercent}%</span>}
         {product.tags?.map((tag, i) => <span key={i} className="tag">{tag}</span>)}
@@ -23,13 +30,6 @@ export default function Hero({ product }) {
       <h1>
         {product.name} <em>{product.tagline}</em>
       </h1>
-
-      {pictures.length > 0 && <Slider key={product.slug} slides={pictures} />}
-      {videos.length > 0 && (
-        <div className="avideos">
-          {videos.map((v, i) => <AutoVideo key={`${v.src}-${i}`} src={v.src} alt={v.title} />)}
-        </div>
-      )}
 
       <div className="price-row">
         <span className="price">{money(product.price)}</span>

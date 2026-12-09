@@ -8,7 +8,6 @@ import Offers from './components/Offers.jsx';
 import Reviews from './components/Reviews.jsx';
 import { OtherProducts } from './components/Products.jsx';
 import OrderForm from './components/OrderForm.jsx';
-import BuyBar from './components/BuyBar.jsx';
 import OfferToast from './components/OfferToast.jsx';
 import { scrollToOrder } from './utils.js';
 
@@ -49,7 +48,6 @@ export default function ProductPage({ product, products }) {
         <ShopCard contact={product.contact} />
       </main>
       <Footer product={product} />
-      <BuyBar product={product} />
       <OfferToast product={product} />
     </div>
   );

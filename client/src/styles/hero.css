@@ -1,13 +1,24 @@
 /* ===== Phần đầu ===== */
-.hero { background: var(--dark); color: var(--cream); padding: 4px 16px 28px; }
-.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.hero { background: var(--dark); color: var(--cream); padding: 0 16px 28px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 8px; }
 .tag { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 99px; border: 1px solid #6b5546; }
 .tag.red { background: var(--red); border-color: var(--red); color: #fff; }
-h1 { font-size: 28px; line-height: 1.2; font-weight: 800; margin-bottom: 12px; }
-h1 em { display: block; font-style: normal; color: var(--tan); font-size: 24px; }
+h1 { font-size: 20px; line-height: 1.25; font-weight: 800; margin-bottom: 6px; }
+h1 em { display: inline; font-style: normal; font-weight: 700; color: var(--tan); font-size: inherit; margin-left: 8px; }
 
 .slider { position: relative; }
-.frame { position: relative; aspect-ratio: 1; }
+/* Điện thoại: ảnh tràn hết bề ngang, không bo góc */
+.hero > .slider { margin-left: -16px; margin-right: -16px; }
+.hero > .slider .track { border-radius: 0; }
+/* Dải ảnh nhỏ bên dưới: bấm để xem ảnh lớn */
+.thumbs { display: flex; gap: 6px; overflow-x: auto; padding: 8px 16px 0; scrollbar-width: none; }
+.thumbs::-webkit-scrollbar { display: none; }
+.thumbs button { position: relative; flex: none; width: 58px; height: 58px; padding: 0; overflow: hidden; border-radius: 8px; border: 2px solid transparent; background: #2a1e17; opacity: 0.6; transition: opacity 0.2s, border-color 0.2s; }
+.thumbs button.on { opacity: 1; border-color: var(--yellow); }
+.thumbs img { width: 100%; height: 100%; object-fit: cover; object-position: center 75%; }
+.thumbs span { display: grid; place-items: center; height: 100%; color: #fff; }
+.frame { position: relative; aspect-ratio: 5 / 4; max-height: 52svh; }
+@media (min-width: 960px) { .frame { aspect-ratio: 1; max-height: none; } }
 /* Cuộn dọc, khớp từng ảnh; vuốt ngang do Slider.jsx xử lý */
 .track { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; border-radius: 20px; background: #f5f5f5; touch-action: pan-y pinch-zoom; }
 .track::-webkit-scrollbar { display: none; }
@@ -34,8 +45,8 @@ h1 em { display: block; font-style: normal; color: var(--tan); font-size: 24px; 
   .slide.active img { transform: scale(1.04); transition: transform 4.4s ease-out; }
 }
 
-.price-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
-.price { font-size: 38px; font-weight: 800; color: #fff; line-height: 1.2; }
+.price-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.price { font-size: 34px; font-weight: 800; color: #fff; line-height: 1.2; }
 .price-row s { color: #a8968a; }
 .off { background: var(--yellow); color: var(--dark); font-weight: 800; font-size: 13px; padding: 2px 8px; border-radius: 6px; }
 .rating { font-size: 12px; color: #cdbdb0; margin-bottom: 14px; }
