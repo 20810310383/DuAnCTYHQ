@@ -199,25 +199,102 @@ export function Warranty({ product }) {
   );
 }
 
+const FOOTER_LINKS = [
+  ['uu-dai', 'Ưu đãi mua nhiều'],
+  ['chi-tiet', 'Chi tiết sản phẩm'],
+  ['chon-size', 'Hướng dẫn chọn size'],
+  ['danh-gia', 'Đánh giá'],
+  ['dat-hang', 'Đặt hàng'],
+];
+
+const ICONS = {
+  phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
+  mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  pin: 'M12 21s7-6.1 7-11a7 7 0 0 0-14 0c0 4.9 7 11 7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+};
+
+const Icon = ({ d }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
+
 export function Footer({ product }) {
   const contact = product.contact ?? {};
+  const rows = [
+    ['phone', 'Hotline', contact.phone, contact.phone && telHref(contact.phone)],
+    ['mail', 'Email', contact.email, contact.email && `mailto:${contact.email}`],
+    ['pin', 'Địa chỉ', contact.address],
+    ['clock', 'Giờ làm việc', contact.hours],
+  ].filter(([, , value]) => value);
+
   return (
     <footer className="footer">
-      <div>
-        <div className="logo">KALAMITA</div>
-        <p>{contact.slogan}</p>
+      <div className="footer-inner footer-help">
+        <div>
+          <b>Cần tư vấn chọn size, chọn màu?</b>
+          {contact.hours && <span>Hỗ trợ {contact.hours}</span>}
+        </div>
+        <div className="footer-actions">
+          {contact.phone && (
+            <a className="footer-btn" href={telHref(contact.phone)}>
+              <Icon d={ICONS.phone} />
+              {contact.phone}
+            </a>
+          )}
+          <button type="button" className="footer-btn primary" onClick={scrollToOrder}>Đặt hàng ngay</button>
+        </div>
       </div>
-      <div>
-        <h3>Liên hệ</h3>
-        {contact.phone && <p><a href={telHref(contact.phone)}>{contact.phone}</a></p>}
-        {contact.email && <p><a href={`mailto:${contact.email}`}>{contact.email}</a></p>}
-        <p>{contact.address}</p>
-        <p>{contact.hours}</p>
+
+      <div className="footer-inner footer-cols">
+        <div className="footer-brand">
+          <div className="logo">KALAMITA</div>
+          {contact.slogan && <p className="footer-slogan">{contact.slogan}</p>}
+          <ul className="footer-points">
+            {product.orderPoints?.map((point, i) => (
+              <li key={i}>
+                <Icon d={CHECK_ICON} />
+                {point.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <nav aria-label="Khám phá">
+          <h3>Khám phá</h3>
+          <ul className="footer-links">
+            {FOOTER_LINKS.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}
+          </ul>
+        </nav>
+
+        <nav aria-label="Chính sách">
+          <h3>Chính sách</h3>
+          <ul className="footer-links">
+            {product.policies?.map((p, i) => <li key={i}><a href="#bao-hanh">{p.title}</a></li>)}
+            <li><a href="https://www.kalamita.vn/chinhsachbaomat" target="_blank" rel="noreferrer">Chính sách bảo mật</a></li>
+          </ul>
+        </nav>
+
+        <div className="footer-contact">
+          <h3>Liên hệ</h3>
+          <ul>
+            {rows.map(([icon, label, value, href]) => (
+              <li key={icon}>
+                <Icon d={ICONS[icon]} />
+                <div>
+                  <small>{label}</small>
+                  {href ? <a href={href}>{value}</a> : <span>{value}</span>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <div>
-        <h3>Chính sách</h3>
-        {product.policies?.map((p, i) => <p key={i}>{p.title}</p>)}
-        <p><a href="https://www.kalamita.vn/chinhsachbaomat" target="_blank" rel="noreferrer">Chính sách bảo mật</a></p>
+
+      <div className="footer-inner footer-bottom">
+        <span>© {new Date().getFullYear()} KALAMITA. Bảo lưu mọi quyền.</span>
+        <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Về đầu trang ↑</a>
       </div>
     </footer>
   );

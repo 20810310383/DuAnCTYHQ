@@ -58,9 +58,6 @@
   .preview b { display: block; font-size: 18px; margin-bottom: 8px; }
   .preview ul { list-style: none; color: var(--muted); line-height: 2; }
 
-  .footer { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 40px; padding: 48px var(--gutter) 56px; font-size: 14px; }
-  .footer h3 { margin-top: 0; }
-
   /* Thanh mua nổi giữa đáy màn hình */
   .buybar { bottom: 16px; max-width: 560px; border: 1px solid var(--line); border-radius: 99px; padding: 10px 14px; }
   .buybar.hidden, .buybar.at-top { transform: translate(-50%, 160%); visibility: hidden; }

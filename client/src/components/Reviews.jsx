@@ -7,6 +7,7 @@ import { Heading } from './Sections.jsx';
 // Khối đánh giá: điểm tổng, phân bố sao, danh sách phân trang.
 // Chỉ hiện đúng dữ liệu shop nhập ở /admin; phân bố sao đếm từ các nhận xét đang đăng.
 const PER_PAGE = 5;
+const PHOTOS_SHOWN = 5; // số ảnh khách hiện sẵn, phần còn lại gom vào ô "+N"
 const number = (n) => Number(n).toLocaleString('vi-VN');
 const starsOf = (r) => Math.min(5, Math.max(1, Math.round(Number(r.stars) || 5)));
 const photosOf = (r) => [r.photo1, r.photo2, r.photo3].filter(Boolean);
@@ -61,6 +62,7 @@ export default function Reviews({ product }) {
   const [sort, setSort] = useState('default');
   const [page, setPage] = useState(1);
   const [zoom, setZoom] = useState({ list: [], index: null });
+  const [allPhotos, setAllPhotos] = useState(false);
   const top = useRef(null);
 
   if (!reviewImages.length && !reviews.length) return null;
@@ -80,6 +82,15 @@ export default function Reviews({ product }) {
   };
   const open = (list, index) => setZoom({ list: list.map((src) => ({ src, alt: 'Ảnh khách hàng gửi' })), index });
   const customerPhotos = reviewImages.map((r) => r.src).filter((src) => mediaType(src) === 'image');
+
+  const visible = allPhotos ? reviewImages : reviewImages.slice(0, PHOTOS_SHOWN);
+  const hidden = reviewImages.slice(visible.length);
+  const showMore = () => {
+    // Trình phóng to chỉ xem được ảnh; nếu phần còn lại có video thì mở rộng lưới
+    const first = hidden.findIndex((r) => mediaType(r.src) !== 'image');
+    if (first >= 0) setAllPhotos(true);
+    else open(customerPhotos, Math.max(0, customerPhotos.indexOf(hidden[0].src)));
+  };
 
   return (
     <section className="block reviews" id="danh-gia">
@@ -111,13 +122,16 @@ export default function Reviews({ product }) {
       )}
 
       {reviewImages.length > 0 && (
-        <>
-          {/* Bấm vào ảnh nào thì phóng to ảnh đó */}
+          /* Bấm vào ảnh nào thì phóng to ảnh đó */
           <div className="gallery" onClick={(e) => e.target.tagName === 'IMG' && open(customerPhotos, Math.max(0, customerPhotos.indexOf(e.target.getAttribute('src'))))}>
-            {reviewImages.map((r, i) => <Media key={i} src={r.src} alt={`Ảnh khách hàng gửi ${i + 1}`} />)}
+            {visible.map((r, i) => <Media key={i} src={r.src} alt={`Ảnh khách hàng gửi ${i + 1}`} />)}
+            {hidden.length > 0 && (
+              <button type="button" className="gallery-more" onClick={showMore} aria-label={`Xem thêm ${hidden.length} ảnh`}>
+                {mediaType(hidden[0].src) === 'image' && <img src={hidden[0].src} alt="" loading="lazy" />}
+                <span>+{hidden.length}</span>
+              </button>
+            )}
           </div>
-          <p className="swipe">Vuốt ngang để xem ảnh thực tế →</p>
-        </>
       )}
 
       {reviews.length > 0 && (

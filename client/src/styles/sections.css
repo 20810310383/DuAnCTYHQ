@@ -16,6 +16,10 @@
 .duo img { aspect-ratio: 3 / 4; object-fit: cover; }
 
 
-.gallery { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
-.gallery img { flex: 0 0 46%; min-width: 0; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; scroll-snap-align: start; }
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.gallery img { width: 100%; min-width: 0; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; }
+.gallery-more { position: relative; display: block; padding: 0; border: 0; border-radius: 14px; overflow: hidden; aspect-ratio: 3 / 4; background: var(--dark); cursor: pointer; }
+.gallery-more img { position: absolute; inset: 0; height: 100%; pointer-events: none; }
+.gallery-more span { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(28, 19, 14, .62); color: #fff; font-size: 26px; font-weight: 800; transition: background .2s; }
+.gallery-more:hover span, .gallery-more:focus-visible span { background: rgba(28, 19, 14, .45); }
 .swipe { font-size: 11px; color: var(--muted); text-align: right; margin: 4px 0 14px; }

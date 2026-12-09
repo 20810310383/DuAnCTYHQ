@@ -1,0 +1,98 @@
+.offer-toast {
+    position: fixed;
+    bottom: 25px;
+    left: 20px;
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: max-content;
+    max-width: calc(100vw - 40px);
+    padding: 8px 12px 8px 8px;
+
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 15px rgba(0, 0, 0, 0.12);
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(15px);
+    transition: all 0.35s ease;
+    pointer-events: none;
+}
+
+.offer-toast.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.offer-toast-avatar {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: linear-gradient(135deg, #f8a5c2, #e65c91);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.offer-toast-content {
+    min-width: 0;
+}
+
+.offer-toast-title {
+    font-size: 14px;
+    color: #222;
+    line-height: 20px;
+}
+
+.offer-toast-title strong {
+    font-weight: 600;
+}
+
+.offer-toast-title>span:last-of-type {
+    color: #555;
+}
+
+.offer-toast-content p {
+    margin: 0;
+    color: #ff334b;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 20px;
+}
+
+.offer-toast>button {
+    border: none;
+    background: transparent;
+    color: #999;
+    font-size: 19px;
+    cursor: pointer;
+    padding: 0 0 0 5px;
+}
+
+@media (max-width: 480px) {
+    .offer-toast {
+        left: 10px;
+        bottom: 15px;
+        max-width: calc(100vw - 20px);
+    }
+
+    .offer-toast-title {
+        font-size: 12px;
+    }
+
+    .offer-toast-content p {
+        font-size: 13px;
+    }
+}
