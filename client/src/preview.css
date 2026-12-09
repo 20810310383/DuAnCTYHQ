@@ -1,0 +1,16 @@
+/* Chỉ dùng cho trang xem trước trong quản trị */
+.pv-focus { outline: 3px dashed #2563eb; outline-offset: -3px; }
+.pv-focus:not(.topbar) { position: relative; }
+.pv-focus::after {
+  content: '▼ ' attr(data-pv-label);
+  position: absolute; top: 0; right: 0; z-index: 50;
+  background: #2563eb; color: #fff; font: 600 12px/1.4 'Be Vietnam Pro', sans-serif;
+  padding: 3px 8px; border-radius: 0 0 0 8px; pointer-events: none; white-space: nowrap;
+}
+.pv-missing {
+  position: fixed; left: 10px; right: 10px; top: 45%; z-index: 60; margin: 0;
+  background: #2563eb; color: #fff; padding: 12px 14px; border-radius: 10px;
+  font-size: 14px; text-align: center; box-shadow: 0 6px 20px #0005;
+}
+/* Nhãn nằm phía trên khung để không che tiêu đề phần mua kèm */
+#addons.pv-focus::after { transform: translateY(-100%); border-radius: 8px 8px 0 0; }

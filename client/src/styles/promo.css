@@ -1,0 +1,84 @@
+/* ===== Thanh ưu đãi trên cùng: nền chuyển động, vệt sáng, số đếm ngược nhấp nhô =====
+   Chiều cao phải khớp biến --top (70px điện thoại, 60px máy tính). Hiệu ứng chỉ dùng
+   transform/opacity/background nên không làm xô lệch bố cục. */
+.promo {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  height: 70px; padding: 0 12px; color: #fff;
+  background: linear-gradient(100deg, #a3160a, #e0321a 25%, #ff7a1a 50%, #e0321a 75%, #a3160a);
+  background-size: 200% 100%;
+  animation: promo-flow 5s linear infinite;
+}
+/* Vệt sáng quét ngang */
+.promo::after {
+  content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: 0; width: 30%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  animation: promo-shine 3s ease-in-out infinite;
+}
+.promo-text { display: flex; flex-direction: column; gap: 2px; line-height: 1.35; min-width: 0; }
+.promo-text strong { display: flex; align-items: center; gap: 5px; font-size: 16px; font-weight: 900; white-space: nowrap; text-shadow: 0 2px 6px rgba(90, 10, 0, 0.55); }
+.promo-bolt { display: inline-block; font-style: normal; transform-origin: 50% 90%; animation: promo-wiggle 1.6s ease-in-out infinite; }
+.promo-percent {
+  display: inline-block; padding: 0 7px; border-radius: 8px; font-style: normal; font-size: 1.15em;
+  background: linear-gradient(180deg, #fff27a, #ffc21f); color: #a3160a; text-shadow: none;
+  animation: promo-pulse 1.2s ease-in-out infinite;
+}
+.promo-text > span { font-size: 11px; font-weight: 700; }
+/* Chữ nhấp nhô nhẹ: từng từ nhích lên 3px, nối nhau thành làn sóng */
+.promo-word { display: inline-block; font-style: normal; animation: promo-word 2.2s ease-in-out infinite; animation-delay: calc(var(--i) * 0.12s); }
+@keyframes promo-word { 0%, 50%, 100% { transform: translateY(0); } 25% { transform: translateY(-3px); } }
+
+.countdown { display: flex; flex: none; gap: 5px; }
+.unit {
+  width: 40px; padding: 4px 0 3px; border-radius: 10px; text-align: center; line-height: 1.1; color: var(--red);
+  background: linear-gradient(180deg, #fff 55%, #ffe9cf);
+  box-shadow: 0 3px 0 #8f1608, 0 6px 12px rgba(90, 10, 0, 0.35);
+  animation: promo-bounce 1.6s ease-in-out infinite;
+}
+/* Mỗi ô trễ một nhịp để nhấp nhô thành làn sóng */
+.unit:nth-child(2) { animation-delay: 0.15s; }
+.unit:nth-child(3) { animation-delay: 0.3s; }
+.unit:nth-child(4) { animation-delay: 0.45s; }
+.unit:last-child { background: linear-gradient(180deg, #fff27a, #ffc21f); color: #a3160a; }
+.unit b { display: block; font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; animation: promo-tick 0.35s ease-out; }
+.unit small { display: block; font-size: 9px; font-weight: 700; color: var(--muted); }
+
+@keyframes promo-flow { to { background-position: -200% 0; } }
+@keyframes promo-shine { 0% { transform: translateX(-120%) skewX(-20deg); } 60%, 100% { transform: translateX(460%) skewX(-20deg); } }
+@keyframes promo-wiggle {
+  0%, 55%, 100% { transform: none; }
+  65% { transform: rotate(-16deg) scale(1.3); }
+  75% { transform: rotate(14deg) scale(1.3); }
+  85% { transform: rotate(-8deg) scale(1.15); }
+}
+@keyframes promo-pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 226, 90, 0.8); } 50% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(255, 226, 90, 0); } }
+@keyframes promo-bounce { 0%, 40%, 100% { transform: translateY(0); } 20% { transform: translateY(-5px); } }
+@keyframes promo-glow { 50% { box-shadow: 0 0 12px 2px rgba(255, 226, 90, 0.9); } }
+@keyframes promo-tick { from { transform: translateY(-45%); opacity: 0; } }
+
+@media (min-width: 960px) {
+  .promo { height: 60px; justify-content: center; gap: 36px; padding: 0 var(--gutter); }
+  .promo-text { flex-direction: row; align-items: center; gap: 16px; }
+  .promo-text strong { gap: 8px; font-size: 22px; }
+  .promo-text > span { font-size: 15px; }
+  .countdown { gap: 8px; }
+  .unit { width: 46px; padding: 3px 0 2px; }
+  .unit b { font-size: 20px; }
+}
+
+@media (max-width: 360px) {
+  .promo { padding: 0 8px; gap: 5px; }
+  .promo-text strong { gap: 3px; font-size: 13px; }
+  .promo-text > span { font-size: 10px; }
+  .countdown { gap: 3px; }
+  .unit { width: 33px; }
+  .unit b { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* .promo-word cố ý không tắt: shop muốn chữ vẫn nhấp nhô nhẹ trên mọi máy */
+  .promo, .promo::after, .promo-bolt, .unit, .unit b { animation: none; }
+  /* Máy tắt hiệu ứng: không còn chuyển động, chỉ giữ ô phần trăm phát sáng nhẹ */
+  .promo-percent { animation: promo-glow 2.4s ease-in-out infinite; }
+}

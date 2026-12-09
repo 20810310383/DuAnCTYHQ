@@ -1,0 +1,24 @@
+{
+  "name": "kalamita-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "test": "node --test",
+    "test:sheet": "node scripts/check-sheet.js",
+    "sync:sheet": "node scripts/sync-sheet.js",
+    "test:sandbox": "node scripts/check-sandbox.js",
+    "sync:sandbox": "node scripts/sync-sandbox.js",
+    "reset:admin": "node scripts/reset-admin.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "kalamita-k255": "file:..",
+    "mongoose": "^9.13.2",
+    "sharp": "^0.35.6"
+  }
+}

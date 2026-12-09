@@ -1,0 +1,35 @@
+:root {
+  --dark: #1c130e;
+  --red: #d9361e;
+  --cream: #f6efe6;
+  --paper: #fffaf3;
+  --tan: #e8a062;
+  --yellow: #f2b84b;
+  --muted: #5a4a3c;
+  --line: #e5d5c0;
+  --width: 440px;
+  --top: 122px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'Nunito', ui-rounded, system-ui, sans-serif;
+  background: #0d0907 radial-gradient(circle at 50% 0, #3a261a, #0d0907 70%) fixed;
+  color: var(--dark);
+  line-height: 1.5;
+}
+
+/* Mặc định là mobile (một cột), giao diện máy tính ở cuối file */
+.app { max-width: var(--width); margin: 0 auto; min-height: 100vh; background: var(--cream); box-shadow: 0 0 60px rgba(0, 0, 0, 0.6); }
+
+img { display: block; max-width: 100%; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+
+/* ===== Thanh ưu đãi cố định trên cùng ===== */
+.topbar { position: sticky; top: 0; z-index: 20; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3); }
+.brandbar { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 16px; background: var(--dark); }
+.nav, .preview { display: none; }
+.logo { color: var(--cream); font-weight: 800; letter-spacing: 6px; font-size: 17px; }
+.pill-btn { background: var(--red); color: #fff; font-weight: 700; font-size: 13px; padding: 8px 18px; border-radius: 99px; }

@@ -1,0 +1,51 @@
+import { useState } from 'react';
+import PromoBar from './components/PromoBar.jsx';
+import Hero from './components/Hero.jsx';
+import { TrustGrid, Pricing, Features, Description, SizeGuide, Warranty, Footer } from './components/Sections.jsx';
+import Reviews from './components/Reviews.jsx';
+import { ProductStrip, OtherProducts } from './components/Products.jsx';
+import OrderForm from './components/OrderForm.jsx';
+import BuyBar from './components/BuyBar.jsx';
+import OfferToast from './components/OfferToast.jsx';
+import { scrollToOrder } from './utils.js';
+
+export default function ProductPage({ product, products }) {
+  const [color, setColor] = useState(product.colors[0]?.id ?? '');
+  const [size, setSize] = useState(product.sizes[Math.floor((product.sizes.length - 1) / 2)] ?? '');
+  const [quantity, setQuantity] = useState((product.tiers.find((t) => t.best) ?? product.tiers[0])?.qty);
+
+  const pickTier = (qty) => {
+    setQuantity(qty);
+    scrollToOrder();
+  };
+
+  return (
+    <div className="app">
+      <PromoBar product={product} products={products} />
+      <main>
+        <ProductStrip products={products} current={product.slug} />
+        <Hero product={product} />
+        <TrustGrid product={product} />
+        <Pricing product={product} onPick={pickTier} />
+        <Features product={product} />
+        <Description product={product} />
+        <SizeGuide product={product} />
+        <Warranty product={product} />
+        <Reviews product={product} />
+        <OrderForm
+          product={product}
+          color={color}
+          setColor={setColor}
+          size={size}
+          setSize={setSize}
+          quantity={quantity}
+          setQuantity={setQuantity}
+        />
+        <OtherProducts products={products} current={product.slug} />
+      </main>
+      <Footer product={product} />
+      <BuyBar product={product} />
+      <OfferToast product={product} />
+    </div>
+  );
+}

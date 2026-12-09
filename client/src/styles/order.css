@@ -1,0 +1,62 @@
+/* ===== Form đặt hàng ===== */
+[id] { scroll-margin-top: var(--top); }
+.order { scroll-margin-top: var(--top); padding-top: 24px; }
+.order form { padding: 18px 14px; border: 2px solid var(--red); }
+label, legend { display: block; font-weight: 600; font-size: 13px; margin: 14px 0 6px; }
+label:first-child { margin-top: 0; }
+fieldset { border: 0; min-width: 0; }
+input, textarea, select {
+  width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #fff;
+  font-size: 16px; /* >= 16px để iPhone không tự phóng to */
+  resize: vertical;
+}
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--tan); border-color: transparent; }
+[aria-invalid='true'] { border-color: var(--red); background: #fff5f3; }
+.error { display: block; color: var(--red); font-size: 12px; margin-top: 4px; }
+.tip { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.chip { border: 1.5px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 6px; }
+.chip.on { border-color: var(--red); background: #fff0ec; box-shadow: inset 0 0 0 1px var(--red); font-weight: 700; }
+.colors, .sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.colors .chip { padding: 4px 4px 8px; font-size: 13px; }
+.colors img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; margin-bottom: 4px; }
+.colors span { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.colors i { width: 12px; height: 12px; border-radius: 50%; }
+.qty { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qty b { display: block; font-size: 13px; }
+.qty small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+.summary { margin: 18px 0 16px; padding: 12px 14px; border-radius: 14px; background: var(--cream); font-size: 14px; }
+.summary div { display: flex; justify-content: space-between; padding: 2px 0; }
+.summary .total { border-top: 1px dashed #c9b49a; margin-top: 6px; padding-top: 8px; font-weight: 800; font-size: 18px; }
+.summary .total dd { color: var(--red); }
+.order .cta { font-size: 15px; }
+.form-error { color: var(--red); font-size: 13px; text-align: center; margin-bottom: 10px; }
+.success { text-align: center; padding: 28px 18px; }
+.success i { font-style: normal; font-size: 40px; }
+.success b { display: block; font-size: 20px; margin: 6px 0; }
+.success p { font-size: 14px; margin-bottom: 10px; }
+
+/* ===== Chân trang ===== */
+.footer { background: var(--dark); color: #cdbdb0; padding: 30px 20px 36px; font-size: 13px; }
+.footer h3 { color: var(--tan); font-size: 14px; margin: 18px 0 6px; }
+.footer p { margin-bottom: 3px; }
+.footer a { color: inherit; }
+
+/* ===== Nút mua dính đáy ===== */
+.buybar {
+  position: fixed; z-index: 30; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: var(--width);
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  background: var(--paper); border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.18);
+  transition: transform 0.25s, visibility 0.25s;
+}
+.buybar.hidden { transform: translate(-50%, 110%); visibility: hidden; }
+.call { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--red); text-decoration: none; font-size: 20px; }
+.buy-price { line-height: 1.2; }
+.buy-price b { display: block; color: var(--red); font-size: 18px; }
+.buy-price s { font-size: 12px; color: var(--muted); }
+.buybar .cta { flex: 1; padding: 13px; }
+
+@media (max-width: 360px) {
+}

@@ -1,0 +1,151 @@
+import { useEffect, useState } from 'react';
+import { api, setOnExpired, canLeave, unsaved } from './api.js';
+import { navigate, usePath } from '../router.js';
+import Dashboard from './Dashboard.jsx';
+import Orders from './Orders.jsx';
+import Customers from './Customers.jsx';
+import Products from './Products.jsx';
+import ProductEditor from './ProductEditor.jsx';
+import './admin.css';
+
+const TABS = [
+  ['/admin', 'Tổng quan'],
+  ['/admin/don-hang', 'Đơn hàng'],
+  ['/admin/khach-hang', 'Khách hàng'],
+  ['/admin/san-pham', 'Sản phẩm'],
+  ['/admin/tai-khoan', 'Tài khoản'],
+];
+
+function Login({ onDone }) {
+  const [form, setForm] = useState({ username: '', password: '' });
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setMessage('');
+    try {
+      await api('/login', { method: 'POST', body: form });
+      onDone(await api('/me'));
+    } catch (error) {
+      setMessage(error.message);
+      setBusy(false);
+    }
+  };
+  const field = (key) => ({ value: form[key], onChange: (e) => setForm({ ...form, [key]: e.target.value }) });
+
+  return (
+    <div className="adm adm-center">
+      <form className="panel login" onSubmit={submit}>
+        <h1>KALAMITA Admin</h1>
+        <label>Tên đăng nhập<input autoFocus autoComplete="username" required {...field('username')} /></label>
+        <label>Mật khẩu<input type="password" autoComplete="current-password" required {...field('password')} /></label>
+        {message && <p className="bad" role="alert">{message}</p>}
+        <button className="btn primary" disabled={busy}>{busy ? 'Đang đăng nhập...' : 'Đăng nhập'}</button>
+      </form>
+    </div>
+  );
+}
+
+function Account() {
+  const empty = { current: '', next: '', again: '' };
+  const [form, setForm] = useState(empty);
+  const [result, setResult] = useState({});
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (form.next !== form.again) return setResult({ error: 'Hai lần nhập mật khẩu mới không khớp' });
+    try {
+      await api('/password', { method: 'POST', body: { current: form.current, next: form.next } });
+      setForm(empty);
+      return setResult({ ok: 'Đã đổi mật khẩu.' });
+    } catch (error) {
+      return setResult({ error: error.message });
+    }
+  };
+  const field = (key) => ({ type: 'password', required: true, value: form[key], onChange: (e) => setForm({ ...form, [key]: e.target.value }) });
+
+  return (
+    <form className="panel login" onSubmit={submit}>
+      <h2>Đổi mật khẩu</h2>
+      <label>Mật khẩu hiện tại<input autoComplete="current-password" {...field('current')} /></label>
+      <label>Mật khẩu mới (ít nhất 8 ký tự)<input autoComplete="new-password" minLength={8} {...field('next')} /></label>
+      <label>Nhập lại mật khẩu mới<input autoComplete="new-password" minLength={8} {...field('again')} /></label>
+      {result.error && <p className="bad" role="alert">{result.error}</p>}
+      {result.ok && <p className="good" role="status">{result.ok}</p>}
+      <button className="btn primary">Đổi mật khẩu</button>
+    </form>
+  );
+}
+
+export default function Admin() {
+  const path = usePath().replace(/\/$/, '');
+  const [me, setMe] = useState(undefined); // undefined: đang kiểm tra, null: chưa đăng nhập
+  const [problem, setProblem] = useState('');
+
+  useEffect(() => {
+    document.title = 'Quản trị | Kalamita';
+    document.body.classList.add('admin-body');
+    setOnExpired(() => setMe(null));
+    api('/me').then(setMe).catch((error) => {
+      if (error.status !== 401) setProblem(error.message);
+      setMe(null);
+    });
+    const warn = (e) => unsaved.value && e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => {
+      window.removeEventListener('beforeunload', warn);
+      document.body.classList.remove('admin-body');
+    };
+  }, []);
+
+  if (me === undefined) return <p className="page-note">Đang tải...</p>;
+  if (!me) {
+    return (
+      <>
+        {problem && <p className="adm-problem">{problem}</p>}
+        <Login onDone={setMe} />
+      </>
+    );
+  }
+
+  const go = (to) => {
+    if (!canLeave()) return;
+    unsaved.value = false;
+    navigate(to);
+  };
+  const logout = async () => {
+    if (!canLeave()) return;
+    unsaved.value = false;
+    await api('/logout', { method: 'POST' }).catch(() => {});
+    setMe(null);
+  };
+  const slug = path.match(/^\/admin\/san-pham\/([^/]+)$/)?.[1];
+  const active = slug ? '/admin/san-pham' : TABS.find(([to]) => to === path)?.[0] ?? '/admin';
+
+  return (
+    <div className="adm">
+      <header className="adm-top">
+        <b>KALAMITA Admin</b>
+        <nav>
+          {TABS.map(([to, label]) => (
+            <button type="button" key={to} className={to === active ? 'on' : ''} onClick={() => go(to)}>{label}</button>
+          ))}
+        </nav>
+        <span className="adm-user">
+          <a href="/" target="_blank" rel="noreferrer">Xem web</a>
+          <button type="button" onClick={logout}>Đăng xuất ({me.username})</button>
+        </span>
+      </header>
+      <main className="adm-main">
+        {slug ? <ProductEditor key={slug} slug={slug} go={go} />
+          : active === '/admin/don-hang' ? <Orders me={me} />
+          : active === '/admin/khach-hang' ? <Customers />
+          : active === '/admin/san-pham' ? <Products go={go} />
+          : active === '/admin/tai-khoan' ? <Account />
+          : <Dashboard go={go} />}
+      </main>
+    </div>
+  );
+}

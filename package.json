@@ -1,0 +1,17 @@
+{
+  "name": "kalamita-k255",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "npm install --prefix server && npm install --prefix client",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "test:sheet": "npm run test:sheet --prefix server",
+    "sync:sheet": "npm run sync:sheet --prefix server",
+    "test:sandbox": "npm run test:sandbox --prefix server",
+    "sync:sandbox": "npm run sync:sandbox --prefix server",
+    "reset:admin": "npm run reset:admin --prefix server"
+  }
+}
