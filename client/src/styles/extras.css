@@ -28,6 +28,8 @@ a.logo { text-decoration: none; }
 .slide .embed, .slide .video { height: 100%; aspect-ratio: auto; object-fit: contain; background: #000; }
 .vbox { position: relative; overflow: hidden; }
 .vbox video { display: block; width: 100%; height: 100%; max-height: inherit; object-fit: contain; background: #000; touch-action: pan-y; }
+.vplay { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.vsnd { position: absolute; top: 8px; right: 50px; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; cursor: pointer; }
 .vfs { position: absolute; top: 8px; right: 8px; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; cursor: pointer; }
 .vfs:hover { background: rgba(0, 0, 0, .75); }
 .gallery .embed, .gallery .video { flex: 0 0 46%; min-width: 0; aspect-ratio: 3 / 4; border-radius: 14px; }
