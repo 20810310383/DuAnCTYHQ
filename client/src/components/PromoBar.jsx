@@ -65,7 +65,7 @@ export default function PromoBar({ product, products = [], onOrder }) {
         )}
       </div>
       <div className="brandbar">
-        <a className="logo" {...linkTo('/')}>KALAMITA</a>
+        <a className="logo" {...linkTo('/')} onClick={(e) => { linkTo('/').onClick(e); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>KALAMITA</a>
         <SiteMenu product={product} products={products} />
         <button type="button" className="pill-btn" onClick={onOrder}>Đặt hàng</button>
       </div>
