@@ -27,14 +27,14 @@ export default function ProductPage({ product, products }) {
       <main>
         <Hero product={product} />
         <TrustGrid product={product} />
-        <Pricing product={product} onPick={pickTier} />
+        {/* Bảng gói 1-4 đôi đang ẩn: bỏ comment dòng dưới để hiện lại */}
+        {/* <Pricing product={product} onPick={pickTier} /> */}
         <Features product={product} />
         <Compare product={product} />
         <Offers product={product} />
         <Description product={product} />
         <SizeGuide product={product} />
         <Warranty product={product} />
-        <Reviews product={product} />
         <OrderForm
           product={product}
           color={color}
@@ -44,6 +44,7 @@ export default function ProductPage({ product, products }) {
           quantity={quantity}
           setQuantity={setQuantity}
         />
+        <Reviews product={product} />
         <OtherProducts products={products} current={product.slug} />
         <ShopCard contact={product.contact} />
       </main>

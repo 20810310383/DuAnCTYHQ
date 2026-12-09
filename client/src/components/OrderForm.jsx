@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { money } from '../utils.js';
 import { coverImage } from '../../../shared/media.js';
 import OrderSuccess from './OrderSuccess.jsx';
+import Lightbox from './Lightbox.jsx';
 
 const empty = { name: '', phone: '', state: '', district: '', ward: '', address: '', note: '' };
 
@@ -10,6 +11,7 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
+  const [zoom, setZoom] = useState(null);
   const [done, setDone] = useState(null);
   const [celebrate, setCelebrate] = useState(false); // modal chúc mừng
   const [areas, setAreas] = useState(null); // { tỉnh: { huyện: [xã] } }
@@ -156,15 +158,20 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
         </div>
       ) : (
         <form className="card" onSubmit={submit} noValidate>
-          <label htmlFor="name">Họ và tên</label>
-          <input {...field('name')} placeholder="Nguyễn Văn A" autoComplete="name" maxLength={80} />
-          {error('name')}
+          <div className="row2">
+            <div>
+              <label htmlFor="name">Họ và tên <b className="req">*</b></label>
+              <input {...field('name')} placeholder="Nguyễn Văn A" autoComplete="name" maxLength={80} required />
+              {error('name')}
+            </div>
+            <div>
+              <label htmlFor="phone">Số điện thoại <b className="req">*</b></label>
+              <input {...field('phone')} type="tel" inputMode="tel" placeholder="09xx xxx xxx" autoComplete="tel" maxLength={15} required />
+              {error('phone')}
+            </div>
+          </div>
 
-          <label htmlFor="phone">Số điện thoại</label>
-          <input {...field('phone')} type="tel" inputMode="tel" placeholder="09xx xxx xxx" autoComplete="tel" maxLength={15} />
-          {error('phone')}
-
-          <label htmlFor="state">Khu vực nhận hàng</label>
+          <label htmlFor="state">Khu vực nhận hàng <b className="req">*</b></label>
           <div className="areas">
             {area('state', 'Tỉnh/thành', Object.keys(areas ?? {}), { district: '', ward: '' })}
             {area('district', 'Quận/huyện', Object.keys(districts), { ward: '' })}
@@ -174,8 +181,8 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
           {error('district')}
           {error('ward')}
 
-          <label htmlFor="address">Địa chỉ nhận hàng</label>
-          <textarea {...field('address')} rows={2} placeholder="Số nhà, đường, thôn/xóm" autoComplete="street-address" maxLength={300} />
+          <label htmlFor="address">Địa chỉ nhận hàng (chưa sáp nhập) <b className="req">*</b></label>
+          <input {...field('address')} placeholder="Số nhà, đường, thôn/xóm" autoComplete="street-address" maxLength={300} />
           {error('address')}
 
           {product.colors.length > 0 && (
@@ -184,13 +191,14 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
             <div className="colors">
               {product.colors.map((c) => (
                 <button type="button" key={c.id} className={`chip${c.id === color ? ' on' : ''}`} aria-pressed={c.id === color} onClick={() => setColor(c.id)}>
-                  <img src={c.image} alt="" loading="lazy" />
+                  <img src={c.image} alt={`Xem ảnh màu ${c.name}`} loading="lazy" className="zoomable" onClick={(e) => { e.stopPropagation(); setColor(c.id); setZoom(product.colors.indexOf(c)); }} />
                   <span><i style={{ background: c.hex }} />{c.name}</span>
                 </button>
               ))}
             </div>
           </fieldset>
           )}
+          <Lightbox images={product.colors.map((c) => ({ src: c.image, alt: `${product.name} màu ${c.name}` }))} index={zoom} onIndex={(i) => { setZoom(i); setColor(product.colors[i].id); }} onClose={() => setZoom(null)} />
           {error('color')}
 
           {product.sizes.length > 0 && (
@@ -209,7 +217,8 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
             <legend>Số lượng</legend>
             <div className="qty">
               {product.tiers.map((t) => (
-                <button type="button" key={t.qty} className={`chip${t.qty === quantity ? ' on' : ''}`} aria-pressed={t.qty === quantity} onClick={() => setQuantity(t.qty)}>
+                <button type="button" key={t.qty} className={`chip${t.qty === quantity ? ' on' : ''}${t.best ? ' best' : ''}`} aria-pressed={t.qty === quantity} onClick={() => setQuantity(t.qty)}>
+                  {t.best && <em className="hot">🔥 Bán chạy</em>}
                   <b>{t.qty} {product.unit} · {money(t.total)}</b>
                   <small>{t.note}</small>
                 </button>
@@ -218,6 +227,13 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
           </fieldset>
           {error('quantity')}
 
+          {message && <p className="form-error" role="alert">{message}</p>}
+          <button type="submit" className="cta" disabled={sending}>
+            {sending ? 'ĐANG GỬI...' : <>ĐẶT HÀNG · {money(tier.total + tier.shipping + addonTotal)}</>}
+          </button>
+          <p className="hint">Trả tiền khi nhận hàng</p>
+
+          <div className="extra">
           {offers.length > 0 && (
             <div className="addons" id="addons" role="group" aria-label={product.addonTitle || 'Sản phẩm mua kèm'} tabIndex={-1}>
               {product.addonTitle && <h3>{product.addonTitle}</h3>}
@@ -233,7 +249,7 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
           )}
 
           <label htmlFor="note">Ghi chú (không bắt buộc)</label>
-          <textarea {...field('note')} rows={2} placeholder="Giờ nhận hàng, yêu cầu thêm..." maxLength={500} />
+          <input {...field('note')} placeholder="Giờ nhận hàng, yêu cầu thêm..." maxLength={500} />
           {tier.qty > 1 && (product.colors.length > 0 || product.sizes.length > 0) && (
             <span className="tip">Muốn mỗi {product.unit} một màu hoặc size khác nhau? Ghi rõ vào ô trên.</span>
           )}
@@ -248,11 +264,7 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
             <div className="total"><dt>Tổng</dt><dd>{money(tier.total + tier.shipping + addonTotal)}</dd></div>
           </dl>
 
-          {message && <p className="form-error" role="alert">{message}</p>}
-          <button type="submit" className="cta" disabled={sending}>
-            {sending ? 'ĐANG GỬI...' : 'ĐẶT HÀNG · TRẢ TIỀN KHI NHẬN'}
-          </button>
-          <p className="hint">Không cần đăng nhập, không thanh toán online.</p>
+          </div>
         </form>
       )}
 

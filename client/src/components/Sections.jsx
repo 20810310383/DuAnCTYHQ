@@ -139,6 +139,9 @@ export function Description({ product }) {
           )}
         </div>
       )}
+      {(detailPhotos.length > 0 || workshopPhotos.length > 0) && (
+        <Heading heading={product.galleryHeading ?? { kicker: 'TRẢI NGHIỆM THỰC TẾ', title: 'Được người nổi tiếng và khách hàng tin dùng' }} />
+      )}
       {[[detailPhotos, false], [workshopPhotos, true]].map(([list, pair], k) => {
         const pics = list.filter((p) => mediaType(p.src) === 'image');
         const clips = list.filter((p) => mediaType(p.src) !== 'image');
@@ -175,35 +178,18 @@ export function SizeGuide({ product }) {
   );
 }
 
-// Biểu tượng nét mảnh, chọn theo chữ trong tiêu đề chính sách; không khớp thì dùng dấu tích
-const POLICY_ICONS = [
-  [/bảo hành/i, 'M12 3l7 3v5c0 4.600-3 8.200-7 10-4-1.800-7-5.400-7-10V6l7-3zM9 12l2 2 4-4'],
-  [/đổi|trả|hoàn/i, 'M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5'],
-  [/kiểm/i, 'M3 8l9-5 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8'],
-  [/giao|ship|vận chuyển/i, 'M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'],
-];
 const CHECK_ICON = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6';
 
 export function Warranty({ product }) {
-  if (!product.policies?.length) return null;
-  return (
-    <section className="block light warranty" id="bao-hanh">
-      <Heading heading={product.policyHeading} />
-      <ul className="policies">
-        {product.policies.map(({ title, text }, i) => (
-          <li key={i} className="policy">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d={POLICY_ICONS.find(([re]) => re.test(title || ''))?.[1] ?? CHECK_ICON} />
-            </svg>
-            <div>
-              <h3>{title}</h3>
-              {text && <p>{text}</p>}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+  if (product.policyImage) {
+    return (
+      <section className="block light warranty" id="bao-hanh">
+        <Heading heading={product.policyHeading} />
+        <Photo src={product.policyImage} alt={`Chính sách đổi trả, bảo hành ${product.name}`} />
+      </section>
+    );
+  }
+  return null;
 }
 
 const FOOTER_LINKS = [
@@ -278,7 +264,6 @@ export function Footer({ product }) {
         <nav aria-label="Chính sách">
           <h3>Chính sách</h3>
           <ul className="footer-links">
-            {product.policies?.map((p, i) => <li key={i}><a href="#bao-hanh">{p.title}</a></li>)}
             <li><a href="https://www.kalamita.vn/chinhsachbaomat" target="_blank" rel="noreferrer">Chính sách bảo mật</a></li>
           </ul>
         </nav>

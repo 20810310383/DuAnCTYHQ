@@ -3,6 +3,24 @@ import { createPortal } from 'react-dom';
 import { linkTo, productPath } from '../router.js';
 import { money } from '../utils.js';
 
+// Cuộn tới mục: ngăn kéo đang khoá cuộn trang và ảnh tải muộn làm lệch vị trí,
+// nên cuộn xong thì kiểm tra lại và chỉnh cho đúng ngay lần bấm đầu
+function goToSection(e, href, afterClose) {
+  e.preventDefault();
+  afterClose?.();
+  const el = document.querySelector(href);
+  if (!el) return;
+  const off = () => parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  const fix = (behavior) => {
+    if (Math.abs(el.getBoundingClientRect().top - off()) > 3) el.scrollIntoView({ behavior, block: 'start' });
+  };
+  // đợi ngăn kéo gỡ khoá cuộn (body overflow) rồi mới cuộn
+  setTimeout(() => {
+    fix('smooth');
+    [500, 900, 1400].forEach((t) => setTimeout(() => fix('instant'), t));
+  }, 60);
+}
+
 // Menu trên header: máy tính có "Sản phẩm" xổ xuống, điện thoại có nút ☰ mở ngăn kéo
 export default function SiteMenu({ product, products }) {
   const [drop, setDrop] = useState(false);
@@ -13,7 +31,7 @@ export default function SiteMenu({ product, products }) {
     ['#uu-dai', 'Ưu đãi'],
     ['#chi-tiet', 'Chi tiết'],
     product.sizeImage && ['#chon-size', 'Chọn size'],
-    product.policies?.length > 0 && ['#bao-hanh', 'Bảo hành'],
+    product.policyImage && ['#bao-hanh', 'Bảo hành'],
     ['#danh-gia', 'Đánh giá'],
   ].filter(Boolean);
 
@@ -70,7 +88,7 @@ export default function SiteMenu({ product, products }) {
             {drop && <div className="drop-list">{items}</div>}
           </div>
         )}
-        {sections.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
+        {sections.map(([href, label]) => <a key={href} href={href} onClick={(e) => goToSection(e, href)}>{label}</a>)}
       </nav>
 
       {/* Gắn thẳng vào body để ngăn kéo nằm trên thanh mua ở đáy màn hình */}
@@ -87,7 +105,7 @@ export default function SiteMenu({ product, products }) {
                 {items}
               </details>
             )}
-            {sections.map(([href, label]) => <a key={href} className="drawer-link" href={href} onClick={() => setDrawer(false)}>{label}</a>)}
+            {sections.map(([href, label]) => <a key={href} className="drawer-link" href={href} onClick={(e) => goToSection(e, href, () => setDrawer(false))}>{label}</a>)}
           </div>
         </div>,
         document.body,

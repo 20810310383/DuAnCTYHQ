@@ -177,6 +177,7 @@ export function sanitizeProduct(input = {}) {
     detailHeading: heading(input.detailHeading),
     detailImage: media(input.detailImage),
     specs: titled(input.specs),
+    galleryHeading: heading(input.galleryHeading),
     detailPhotos: pictures(input.detailPhotos),
     workshopPhotos: pictures(input.workshopPhotos),
     blocks: list(input.blocks, (b) => {
@@ -186,6 +187,7 @@ export function sanitizeProduct(input = {}) {
     sizeHeading: heading(input.sizeHeading),
     sizeImage: media(input.sizeImage),
     policyHeading: heading(input.policyHeading),
+    policyImage: media(input.policyImage),
     policies: titled(input.policies),
     reviewHeading: heading(input.reviewHeading),
     reviewImages: list(input.reviewImages, (i) => (media(i.src) ? { src: media(i.src) } : null)),

@@ -301,6 +301,7 @@ export default function ProductEditor({ slug, go }) {
         {heading('detailHeading')}
         <MediaInput label="Ảnh chi tiết chính" value={p.detailImage} onChange={(v) => set({ detailImage: v })} />
         {titled('specs', 'Thông số')}
+        {heading('galleryHeading')}
         {pictures('detailPhotos', 'Ảnh / video cận cảnh')}
         {pictures('workshopPhotos', 'Ảnh / video xưởng sản xuất')}
         <List title="Đoạn mô tả thêm (tiêu đề, bài viết, ảnh/video)" {...list('blocks')} blank={{ title: '', text: '', src: '', caption: '' }} addLabel="Thêm đoạn">
@@ -320,7 +321,7 @@ export default function ProductEditor({ slug, go }) {
         <MediaInput label="Bảng chọn size" value={p.sizeImage} onChange={(v) => set({ sizeImage: v })} />
         <div data-pv="#bao-hanh" data-pv-label="Chính sách đổi trả, bảo hành">
           {heading('policyHeading')}
-          {titled('policies', 'Chính sách đổi trả, bảo hành')}
+          <MediaInput label="Ảnh chính sách đổi trả, bảo hành" value={p.policyImage} onChange={(v) => set({ policyImage: v })} />
         </div>
       </Group>
 

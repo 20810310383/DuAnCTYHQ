@@ -37,3 +37,194 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--tan); borde
 
 @media (max-width: 360px) {
 }
+
+/* ===== Form gọn: vừa một màn hình điện thoại ===== */
+.order { padding-top: 14px; padding-bottom: 18px; }
+.order .heading { margin-bottom: 8px; }
+.order .heading h2 { font-size: 20px; }
+.order form { padding: 12px 12px 14px; }
+.order label, .order legend { margin: 8px 0 3px; font-size: 12.5px; }
+.order .row2 label { margin-top: 0; }
+.order input, .order select { padding: 9px 10px; border-radius: 10px; font-size: 16px; }
+.req { color: var(--red); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.row2 > div { min-width: 0; }
+.order .areas { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.order .areas select { padding: 9px 4px; font-size: 13px; text-overflow: ellipsis; }
+.order .sizes { grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.order .sizes .chip { padding: 6px 0; font-size: 13px; border-radius: 8px; }
+.order .colors { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.order .colors .chip { padding: 3px 3px 5px; font-size: 11.5px; }
+.order .colors img { margin-bottom: 2px; }
+.order .tip { font-size: 11px; }
+.order .summary { margin: 10px 0; padding: 8px 12px; font-size: 13px; }
+.order .summary .total { font-size: 16px; margin-top: 3px; padding-top: 5px; }
+.order .cta { padding-top: 13px; padding-bottom: 13px; }
+
+/* Số lượng: nổi bật, gói bán chạy nhấp nhô */
+.order .qty { gap: 8px; padding-top: 10px; }
+.order .qty .chip { position: relative; padding: 9px 6px; border: 2px solid var(--line); border-radius: 12px; }
+.order .qty .chip b { font-size: 14px; }
+.order .qty .chip.best { border-color: var(--red); background: #fff7f4; animation: qty-float 1.8s ease-in-out infinite; }
+.order .qty .chip.best.on { background: #fff0ec; }
+.order .qty .hot {
+  position: absolute; top: -10px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  background: linear-gradient(90deg, #e8321c, #ff7a1a); color: #fff; font-style: normal; font-weight: 800;
+  font-size: 11px; padding: 2px 9px; border-radius: 999px; box-shadow: 0 2px 6px rgba(232, 50, 28, .4);
+}
+@keyframes qty-float {
+  0%, 100% { transform: translateY(0); box-shadow: 0 0 0 0 rgba(232, 50, 28, .35); }
+  50% { transform: translateY(-4px); box-shadow: 0 8px 14px -4px rgba(232, 50, 28, .35), 0 0 0 4px rgba(232, 50, 28, .1); }
+}
+@media (prefers-reduced-motion: reduce) { .order .qty .chip.best { animation: none; } }
+
+/* Nhãn bán chạy: nổi bật hơn */
+.order .qty .chip.best { border-width: 2.5px; background: linear-gradient(180deg, #fff3ee, #ffe4d9); animation: qty-float 1.1s ease-in-out infinite; }
+.order .qty .chip.best::after {
+  content: ''; position: absolute; inset: 0; border-radius: 10px; pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .85) 50%, transparent 65%);
+  background-size: 250% 100%; animation: qty-shine 2.2s linear infinite;
+}
+.order .qty .hot {
+  top: -13px; font-size: 13px; padding: 3px 12px; letter-spacing: .3px;
+  background: linear-gradient(90deg, #ff1f1f, #ff7a00, #ffb800, #ff7a00, #ff1f1f); background-size: 250% 100%;
+  box-shadow: 0 3px 10px rgba(255, 60, 0, .6); z-index: 1;
+  animation: hot-flame 1.6s linear infinite, hot-pop .7s ease-in-out infinite alternate;
+}
+@keyframes qty-float {
+  0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 0 0 0 rgba(255, 50, 20, .5); }
+  50% { transform: translateY(-7px) scale(1.04); box-shadow: 0 12px 18px -6px rgba(255, 50, 20, .55), 0 0 0 5px rgba(255, 50, 20, .15); }
+}
+@keyframes qty-shine { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+@keyframes hot-flame { to { background-position: 250% 0; } }
+@keyframes hot-pop { from { transform: translateX(-50%) scale(1) rotate(-3deg); } to { transform: translateX(-50%) scale(1.14) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .order .qty .chip.best, .order .qty .chip.best::after, .order .qty .hot { animation: none; } }
+
+/* ===== Gọn một màn hình + chữ to hơn ===== */
+.order { padding-top: 8px; padding-bottom: 14px; }
+.order .heading { margin-bottom: 4px; }
+.order .heading span { font-size: 11px; }
+.order .heading h2 { font-size: 18px; margin: 2px 0 0; }
+.order form { padding: 10px 10px 12px; }
+.order label, .order legend { font-size: 14.5px; margin: 7px 0 3px; }
+.order input, .order select { padding: 10px 10px; font-size: 17px; }
+.order .areas select { font-size: 14.5px; padding: 10px 3px; }
+.order .colors { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.order .colors .chip { display: flex; align-items: center; gap: 5px; padding: 3px 5px 3px 3px; font-size: 14px; text-align: left; }
+.order .colors img { width: 36px; height: 36px; flex: none; margin: 0; }
+.order .colors span { gap: 4px; justify-content: flex-start; }
+.order .sizes .chip { padding: 8px 0; font-size: 16px; }
+.order .qty { padding-top: 12px; gap: 8px 8px; }
+.order .qty .chip { padding: 6px 4px; }
+.order .qty .chip b { font-size: 15px; }
+.order .qty .chip small { font-size: 12px; }
+.order .cta { font-size: 17px; padding: 14px 10px; margin-top: 10px; }
+.order .hint { margin-top: 5px; font-size: 13px; }
+.order .extra { margin-top: 6px; border-top: 1px dashed var(--line); }
+.order .summary { font-size: 14px; }
+
+/* Ảnh màu đang chọn ở đầu form (điện thoại); máy tính đã có khung xem trước bên cạnh */
+.order .color-banner { position: relative; margin: 0 0 10px; height: 150px; border-radius: 14px; overflow: hidden; background: #f3eee8; }
+.order .color-banner img { width: 100%; height: 100%; object-fit: contain; display: block; animation: banner-in 0.35s ease; }
+.order .color-banner figcaption { position: absolute; left: 8px; bottom: 8px; padding: 3px 12px; border-radius: 999px; background: rgba(30, 18, 10, 0.82); color: #fff; font-size: 14px; font-weight: 700; }
+@keyframes banner-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@media (min-width: 960px) { .order .color-banner { display: none; } }
+@media (prefers-reduced-motion: reduce) { .order .color-banner img { animation: none; } }
+
+/* ===== Số lượng: chữ to nổi + hiệu ứng bán chạy mạnh ===== */
+.order .qty { gap: 12px 10px; padding-top: 16px; }
+.order .qty .chip { padding: 11px 4px 10px; border-width: 2px; background: #fff; box-shadow: 0 2px 0 rgba(120, 70, 30, .12); }
+.order .qty .chip b { font-size: 18px; font-weight: 900; line-height: 1.2; color: #2b1a0e; letter-spacing: -.2px; }
+.order .qty .chip small { font-size: 14px; font-weight: 700; color: #8a4b1f; margin-top: 2px; }
+.order .qty .chip.on { border-color: var(--red); background: #fff1ec; box-shadow: 0 0 0 3px rgba(226, 52, 28, .22); }
+.order .qty .chip.on b { color: var(--red); }
+/* ô bán chạy: nền lửa, chữ trắng, rung nảy + quầng sáng lan toả */
+.order .qty .chip.best {
+  border-color: #ffd43b; border-width: 3px;
+  background: linear-gradient(160deg, #ff2d1a 0%, #ff6a00 55%, #ff9d00 100%);
+  animation: best-jump 1.2s cubic-bezier(.3, 0, .3, 1) infinite;
+}
+.order .qty .chip.best b { color: #fff; font-size: 19px; text-shadow: 0 2px 4px rgba(120, 20, 0, .55); }
+.order .qty .chip.best small { color: #fff4c2; font-size: 14.5px; text-shadow: 0 1px 3px rgba(120, 20, 0, .5); }
+.order .qty .chip.best.on { box-shadow: 0 0 0 4px rgba(255, 212, 59, .75), 0 10px 22px rgba(255, 60, 0, .5); }
+.order .qty .chip.best.on b { color: #fff; }
+.order .qty .chip.best::before {
+  content: ''; position: absolute; inset: -3px; border-radius: 14px; pointer-events: none;
+  border: 3px solid rgba(255, 120, 0, .8); animation: best-ripple 1.2s ease-out infinite;
+}
+.order .qty .chip.best::after { background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .7) 50%, transparent 70%); background-size: 250% 100%; animation: qty-shine 1.6s linear infinite; }
+.order .qty .hot { top: -15px; font-size: 14.5px; padding: 4px 14px; color: #fff; border: 2px solid #fff; background: linear-gradient(90deg, #d40000, #ff3d00, #d40000); background-size: 200% 100%; box-shadow: 0 4px 12px rgba(212, 0, 0, .7); }
+@keyframes best-jump {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-9px) scale(1.06); }
+  55% { transform: translateY(0) scale(1); }
+  72% { transform: translateY(-4px) scale(1.03); }
+}
+@keyframes best-ripple { from { transform: scale(1); opacity: .9; } to { transform: scale(1.14, 1.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .order .qty .chip.best, .order .qty .chip.best::before, .order .qty .chip.best::after { animation: none; } }
+
+/* Ảnh màu hiện ngay phía trên hàng chọn màu, như khung xem nhanh nổi lên */
+.order .color-banner { margin: 2px 0 12px; height: 170px; border: 2px solid var(--red); box-shadow: 0 8px 18px rgba(74, 40, 18, .18); overflow: visible; }
+.order .color-banner img { border-radius: 12px; }
+.order .color-banner figcaption { left: 10px; bottom: 10px; font-size: 15px; }
+.order .color-banner::after { content: ''; position: absolute; left: var(--pick, 50%); bottom: -9px; width: 14px; height: 14px; background: #fff7f2; border-right: 2px solid var(--red); border-bottom: 2px solid var(--red); transform: translateX(-50%) rotate(45deg); }
+
+/* ===== Ô bán chạy làm lại: nền sáng, chữ đậm rõ, viền phát sáng, nhãn không che chữ ===== */
+.order .qty { padding-top: 22px; }
+.order .qty .chip.best {
+  border: 3px solid #e2341c; border-radius: 14px; padding: 16px 4px 10px;
+  background: linear-gradient(180deg, #fffbe8 0%, #ffe9a8 100%);
+  animation: best-glow 1.4s ease-in-out infinite;
+}
+.order .qty .chip.best::before { display: none; }
+.order .qty .chip.best::after { display: none; }
+.order .qty .chip.best b { position: relative; z-index: 2; color: #c40f00; font-size: 19px; font-weight: 900; text-shadow: none; }
+.order .qty .chip.best small { position: relative; z-index: 2; color: #7a3a00; font-size: 14px; font-weight: 800; text-shadow: none; }
+.order .qty .chip.best.on { background: linear-gradient(180deg, #fff3c4 0%, #ffd66b 100%); box-shadow: 0 0 0 4px rgba(226, 52, 28, .35), 0 10px 20px rgba(226, 52, 28, .35); }
+.order .qty .chip.best.on b { color: #c40f00; }
+.order .qty .chip.best .hot {
+  top: -14px; z-index: 3; animation: none; transform: translateX(-50%);
+  font-size: 13.5px; padding: 3px 14px; color: #fff; border: 2px solid #fff;
+  background: linear-gradient(90deg, #d40000, #ff4d00); box-shadow: 0 3px 8px rgba(212, 0, 0, .55);
+}
+@keyframes best-glow {
+  0%, 100% { transform: translateY(0); box-shadow: 0 0 0 0 rgba(226, 52, 28, .55); }
+  50% { transform: translateY(-3px); box-shadow: 0 0 0 7px rgba(226, 52, 28, 0), 0 8px 16px rgba(226, 52, 28, .3); }
+}
+@media (prefers-reduced-motion: reduce) { .order .qty .chip.best { animation: none; } }
+
+/* Bỏ khung ảnh nổi; chạm vào ảnh màu để phóng to */
+.order .color-banner { display: none; }
+.order .colors img.zoomable { cursor: zoom-in; }
+
+/* Bán chạy: hiệu ứng rõ hơn (nhảy nhẹ + vòng sáng lan + nhãn đập), luôn chạy */
+.order .qty .chip.best { animation: best-bounce 1.2s ease-in-out infinite !important; overflow: visible; }
+.order .qty .chip.best::before {
+  display: block; content: ''; position: absolute; inset: -3px; border-radius: 15px; pointer-events: none;
+  border: 3px solid #ff5a1f; animation: best-ring 1.2s ease-out infinite !important;
+}
+.order .qty .chip.best .hot { animation: hot-beat .6s ease-in-out infinite alternate !important; }
+@keyframes best-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-6px) scale(1.05); }
+  65% { transform: translateY(0) scale(1); }
+}
+@keyframes best-ring { from { transform: scale(1); opacity: .9; } to { transform: scale(1.12, 1.3); opacity: 0; } }
+@keyframes hot-beat { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.12); } }
+
+/* Chỉ ô bán chạy có hiệu ứng; các ô số lượng còn lại để đơn giản */
+.order .qty { gap: 10px 8px; }
+.order .qty .chip:not(.best) { box-shadow: none; animation: none; border-width: 1.5px; padding: 9px 4px; }
+.order .qty .chip:not(.best) b { font-size: 15px; font-weight: 800; color: var(--ink, #2b1a0e); }
+.order .qty .chip:not(.best) small { font-size: 12.5px; font-weight: 600; color: #7b6a5c; }
+.order .qty .chip:not(.best).on { border-color: var(--red); border-width: 2px; background: #fff1ec; box-shadow: none; }
+.order .qty .chip:not(.best).on b { color: var(--red); }
+
+/* Ô bán chạy: viền vàng cam mảnh, không giống trạng thái đang chọn */
+.order .qty .chip.best { border: 1.5px solid #f2b84b; }
+.order .qty .chip.best::before { border: 2px solid rgba(255, 150, 30, .75); }
+.order .qty .chip.best.on { border-color: var(--red); border-width: 2px; box-shadow: none; }
+
+/* Chỉ nhãn "Bán chạy" có hiệu ứng; ô số lượng đứng yên */
+.order .qty .chip.best { animation: none !important; transform: none; }
+.order .qty .chip.best::before, .order .qty .chip.best::after { display: none !important; animation: none !important; }
