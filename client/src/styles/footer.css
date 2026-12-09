@@ -47,3 +47,14 @@
   .footer-brand, .footer-contact { grid-column: auto; }
   .footer-bottom { flex-direction: row; justify-content: space-between; padding-bottom: 24px; }
 }
+
+/* Mobile: link Khám phá chia 2 cột, ô cuối bên phải dành cho Chính sách */
+@media (max-width: 959px) {
+  .footer-cols { row-gap: 12px; }
+  .footer-brand { margin-bottom: 10px; }
+  .footer-contact { margin-top: 10px; }
+  .footer-cols nav:first-of-type, .footer-cols nav:first-of-type .footer-links { display: contents; }
+  .footer-brand { grid-row: 1; }
+  .footer-cols nav:first-of-type h3 { grid-column: 1; grid-row: 2; }
+  .footer-cols nav:last-of-type { grid-column: 2; grid-row: 2 / span 2; }
+}
