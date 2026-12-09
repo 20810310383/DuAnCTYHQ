@@ -48,7 +48,7 @@
 
 /* ===== Điểm nổi bật ===== */
 .block.features { background: linear-gradient(180deg, #fff 0%, var(--cream) 100%); }
-.feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .feature { display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 12px 30px rgba(74, 40, 18, 0.14); transition: transform 0.25s, box-shadow 0.25s; }
 .feature-media { position: relative; aspect-ratio: 4 / 3; display: grid; place-items: center; background: radial-gradient(circle at 50% 35%, #5a3a26, var(--dark) 75%); }
 .feature-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

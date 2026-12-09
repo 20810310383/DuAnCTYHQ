@@ -102,7 +102,6 @@ export function Features({ product }) {
           <article key={i} className="feature">
             <div className="feature-media">
               {image ? <img src={image} alt={title || ''} loading="lazy" /> : <i aria-hidden="true">{icon}</i>}
-              <em aria-hidden="true">{String(i + 1).padStart(2, '0')}</em>
             </div>
             <div className="feature-body">
               <h3>{title}</h3>
