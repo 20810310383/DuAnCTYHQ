@@ -96,3 +96,6 @@
         font-size: 11px;
     }
 }
+
+.offer-toast-avatar { position: relative; width: 38px; height: 38px; min-width: 38px; overflow: hidden; }
+.offer-toast-avatar img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; max-width: none; object-fit: cover; border-radius: 50%; }

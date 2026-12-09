@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Loading from './components/Loading.jsx';
 import { defaultProduct } from '../../shared/product.js';
 import ProductPage from './ProductPage.jsx';
 import { navigate, productPath } from './router.js';
@@ -55,7 +56,7 @@ export default function Store({ path }) {
     document.querySelector('meta[name="description"]')?.setAttribute('content', product.lead || product.name);
   }, [product]);
 
-  if (!product) return <p className="page-note">Đang tải sản phẩm...</p>;
+  if (!product) return <Loading text="Đang tải sản phẩm..." />;
 
   // key theo slug: đổi SKU thì màu, size, số lượng, mua kèm được đặt lại từ đầu
   return <ProductPage key={product.slug} product={product} products={list ?? []} />;

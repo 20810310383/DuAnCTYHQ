@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import Loading from './components/Loading.jsx';
 import Store from './Store.jsx';
 import { usePath } from './router.js';
 
@@ -10,14 +11,14 @@ export default function App() {
   const path = usePath();
   if (path === '/admin' || path.startsWith('/admin/')) {
     return (
-      <Suspense fallback={<p className="page-note">Đang tải...</p>}>
+      <Suspense fallback={<Loading />}>
         <Admin />
       </Suspense>
     );
   }
   if (path === '/xem-truoc') {
     return (
-      <Suspense fallback={<p className="page-note">Đang tải...</p>}>
+      <Suspense fallback={<Loading />}>
         <PreviewPage />
       </Suspense>
     );

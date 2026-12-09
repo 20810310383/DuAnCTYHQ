@@ -59,8 +59,16 @@ const ORDERS = [
   { name: 'Ngô Bảo Ngọc', phone: '0907891xxx', qty: 2, left: 4 },
 ];
 
+const AVATARS = ['avt1.webp', 'avt2.webp', 'avt3.jpg', 'avt4.jpg', 'avt5.jpg', 'avt6.jpg', 'avt7.jpg', 'avt8.jpg', 'avt9.jpg', 'avt10.jpg'].map((f) => `/images/${f}`);
+const rand = (n, not) => {
+  let i;
+  do i = Math.floor(Math.random() * n); while (n > 1 && i === not);
+  return i;
+};
+
 export default function OfferToast({ product }) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => rand(ORDERS.length));
+  const [avatar, setAvatar] = useState(() => rand(AVATARS.length));
   const [open, setOpen] = useState(false);
   const [closed, setClosed] = useState(false);
   const [ordering, setOrdering] = useState(false);
@@ -77,7 +85,8 @@ export default function OfferToast({ product }) {
         setOpen(false);
 
         timer = setTimeout(() => {
-          setIndex((i) => (i + 1) % ORDERS.length);
+          setIndex((i) => rand(ORDERS.length, i));
+          setAvatar((a) => rand(AVATARS.length, a));
           show();
         }, 9000);
       }, 6000);
@@ -121,7 +130,8 @@ export default function OfferToast({ product }) {
       aria-hidden={!shown}
     >
       <div className="offer-toast-avatar">
-        {initials}
+        <img src={AVATARS[avatar]} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+        <span>{initials}</span>
       </div>
 
       <div className="offer-toast-content">
