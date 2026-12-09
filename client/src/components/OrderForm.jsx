@@ -4,6 +4,8 @@ import { coverImage } from '../../../shared/media.js';
 import OrderSuccess from './OrderSuccess.jsx';
 import Lightbox from './Lightbox.jsx';
 
+// Đặt true để hiện lại phần chọn tỉnh/thành, quận/huyện, phường/xã (và bắt buộc nhập)
+const SHOW_AREA = false;
 const empty = { name: '', phone: '', state: '', district: '', ward: '', address: '', note: '' };
 
 export default function OrderForm({ product, color, setColor, size, setSize, quantity, setQuantity }) {
@@ -81,9 +83,11 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
     if (form.name.trim().length < 2) found.name = 'Vui lòng nhập họ và tên';
     const phone = form.phone.trim().replace(/[ .-]/g, '').replace(/^\+84/, '0');
     if (!/^0\d{9}$/.test(phone)) found.phone = 'Số điện thoại gồm 10 số, bắt đầu bằng 0';
-    if (areas && !form.state) found.state = 'Vui lòng chọn tỉnh/thành';
-    else if (areas && !form.district) found.district = 'Vui lòng chọn quận/huyện';
-    else if (wards.length && !form.ward) found.ward = 'Vui lòng chọn phường/xã';
+    if (SHOW_AREA) {
+      if (areas && !form.state) found.state = 'Vui lòng chọn tỉnh/thành';
+      else if (areas && !form.district) found.district = 'Vui lòng chọn quận/huyện';
+      else if (wards.length && !form.ward) found.ward = 'Vui lòng chọn phường/xã';
+    }
     if (form.address.trim().length < 5) found.address = 'Vui lòng nhập số nhà, đường, thôn/xóm';
     if (Object.keys(found).length) {
       showErrors(found);
@@ -171,15 +175,19 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
             </div>
           </div>
 
-          <label htmlFor="state">Khu vực nhận hàng <b className="req">*</b></label>
-          <div className="areas">
-            {area('state', 'Tỉnh/thành', Object.keys(areas ?? {}), { district: '', ward: '' })}
-            {area('district', 'Quận/huyện', Object.keys(districts), { ward: '' })}
-            {area('ward', 'Phường/xã', wards)}
-          </div>
-          {error('state')}
-          {error('district')}
-          {error('ward')}
+          {SHOW_AREA && (
+            <>
+              <label htmlFor="state">Khu vực nhận hàng <b className="req">*</b></label>
+              <div className="areas">
+                {area('state', 'Tỉnh/thành', Object.keys(areas ?? {}), { district: '', ward: '' })}
+                {area('district', 'Quận/huyện', Object.keys(districts), { ward: '' })}
+                {area('ward', 'Phường/xã', wards)}
+              </div>
+              {error('state')}
+              {error('district')}
+              {error('ward')}
+            </>
+          )}
 
           <label htmlFor="address">Địa chỉ nhận hàng (chưa sáp nhập) <b className="req">*</b></label>
           <input {...field('address')} placeholder="Số nhà, đường, thôn/xóm" autoComplete="street-address" maxLength={300} />

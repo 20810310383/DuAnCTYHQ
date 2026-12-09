@@ -140,7 +140,7 @@ export function Description({ product }) {
         </div>
       )}
       {(detailPhotos.length > 0 || workshopPhotos.length > 0) && (
-        <Heading heading={product.galleryHeading ?? { kicker: 'TRẢI NGHIỆM THỰC TẾ', title: 'Được người nổi tiếng và khách hàng tin dùng' }} />
+        <Heading heading={(product.galleryHeading?.kicker || product.galleryHeading?.title) ? product.galleryHeading : { kicker: 'TRẢI NGHIỆM THỰC TẾ', title: 'Trải nghiệm của những người nổi tiếng' }} />
       )}
       {[[detailPhotos, false], [workshopPhotos, true]].map(([list, pair], k) => {
         const pics = list.filter((p) => mediaType(p.src) === 'image');

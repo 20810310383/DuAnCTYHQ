@@ -51,7 +51,7 @@ export const blankProduct = (name = '', contact = defaultProduct.contact) => ({
   detailHeading: heading('CHI TIẾT SẢN PHẨM'),
   detailImage: '',
   specs: [],
-  galleryHeading: { kicker: 'TRẢI NGHIỆM THỰC TẾ', title: 'Được người nổi tiếng và khách hàng tin dùng' },
+  galleryHeading: { kicker: 'TRẢI NGHIỆM THỰC TẾ', title: 'Trải nghiệm của những người nổi tiếng' },
   detailPhotos: [],
   workshopPhotos: [],
   blocks: [],
