@@ -75,3 +75,7 @@
   .rv-score strong { font-size: 40px; }
   .rv-bars { padding-left: 28px; }
 }
+
+/* Avatar luôn tròn */
+.rv-avatar { width: 42px; height: 42px; min-width: 42px; aspect-ratio: 1 / 1; align-self: flex-start; overflow: hidden; }
+.rv-avatar img { aspect-ratio: 1 / 1; max-width: none; }

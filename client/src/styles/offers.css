@@ -46,3 +46,7 @@
 .product-card { position: relative; }
 .product-card.current { outline: 2px solid #b4281e; outline-offset: -2px; }
 .pc-now { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 3px 9px; border-radius: 999px; background: #b4281e; color: #fff; font: 700 11px/1.4 inherit; font-style: normal; }
+
+/* Logo/avatar luôn tròn, không bị bóp thành oval */
+.shop-logo { width: 76px; height: 76px; min-width: 76px; max-width: none; aspect-ratio: 1 / 1; object-fit: cover; }
+@media (max-width: 420px) { .shop-logo { width: 60px; height: 60px; min-width: 60px; } }
