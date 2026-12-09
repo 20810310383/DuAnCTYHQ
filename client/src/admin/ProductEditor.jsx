@@ -13,7 +13,7 @@ const SECTIONS = [
   ['Ảnh / video', 'Hình đầu trang', '.hero', 'Ảnh / video đầu trang'],
   ['Giá, màu, size', 'Gói mua, lựa chọn', '#uu-dai', 'Bảng gói giá ưu đãi'],
   ['Mua kèm', 'Bán thêm trong form đặt', '#addons', 'Mua kèm trong form đặt hàng'],
-  ['Cam kết, nổi bật', '4 ô ảnh, điểm mạnh', '.trust', 'Các ô cam kết dưới giá'],
+  ['Cam kết, nổi bật', 'Điểm mạnh, so sánh', '.trust', 'Các ô cam kết dưới giá'],
   ['Mô tả chi tiết', 'Bài viết, thông số', '#chi-tiet', 'Mô tả chi tiết'],
   ['Size và chính sách', 'Bảng size, bảo hành', '#chon-size', 'Hướng dẫn chọn size'],
   ['Đánh giá', 'Ảnh và lời khách', '#danh-gia', 'Đánh giá của khách'],
@@ -247,6 +247,34 @@ export default function ProductEditor({ slug, go }) {
         <div data-pv=".features" data-pv-label="Điểm nổi bật">
           {heading('featuresHeading')}
           {titled('features', 'Điểm nổi bật', true, 'Ảnh (thay cho biểu tượng, đẹp nhất là ảnh ngang tỉ lệ 4:3)')}
+        </div>
+        <div data-pv=".compare" data-pv-label="So sánh thật – giả">
+          <h3>So sánh với hàng giả, hàng nhái</h3>
+          <p className="muted">Chỉ ghi điều đúng với sản phẩm của bạn, không nêu tên thương hiệu khác. Xóa hết các dòng thì web ẩn mục này.</p>
+          {heading('compareHeading')}
+          <div className="fields">
+            <Text label="Tên cột sản phẩm của bạn" {...bind('compareUs')} maxLength={60} />
+            <Text label="Tên cột hàng so sánh" {...bind('compareThem')} maxLength={60} />
+          </div>
+          <p className="muted">Ảnh không bắt buộc. Nên tải ảnh theo cặp, cùng góc chụp, tỉ lệ ngang 4:3 để dễ đối chiếu.</p>
+          <div className="fields">
+            <MediaInput label="Ảnh sản phẩm của bạn" imageOnly value={p.compareUsImage} onChange={(v) => set({ compareUsImage: v })} />
+            <MediaInput label="Ảnh hàng so sánh" imageOnly value={p.compareThemImage} onChange={(v) => set({ compareThemImage: v })} />
+          </div>
+          <List title="Các tiêu chí so sánh" {...list('comparisons')} max={12} blank={{ title: '', us: '', them: '', usImage: '', themImage: '' }} addLabel="Thêm tiêu chí">
+            {(row, change) => (
+              <>
+                <Text label="Tiêu chí (vd Chất liệu)" value={row.title} onChange={(title) => change({ title })} maxLength={80} />
+                <Text label="Sản phẩm của bạn (ưu điểm)" area value={row.us} onChange={(us) => change({ us })} maxLength={200} />
+                <Text label="Hàng giả, hàng nhái (nhược điểm)" area value={row.them} onChange={(them) => change({ them })} maxLength={200} />
+                <div className="fields">
+                  <MediaInput label="Ảnh bên bạn (không bắt buộc)" imageOnly value={row.usImage} onChange={(usImage) => change({ usImage })} />
+                  <MediaInput label="Ảnh bên hàng giả (không bắt buộc)" imageOnly value={row.themImage} onChange={(themImage) => change({ themImage })} />
+                </div>
+              </>
+            )}
+          </List>
+          <Text label="Ghi chú cuối mục" {...bind('compareNote')} maxLength={300} />
         </div>
       </Group>
 

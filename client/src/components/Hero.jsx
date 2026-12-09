@@ -18,7 +18,7 @@ export default function Hero({ product }) {
         {product.name} <em>{product.tagline}</em>
       </h1>
 
-      <Slider slides={product.slides ?? []} />
+      <Slider key={product.slug} slides={product.slides ?? []} />
 
       <div className="price-row">
         <span className="price">{money(product.price)}</span>

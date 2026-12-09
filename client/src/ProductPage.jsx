@@ -2,6 +2,7 @@ import { useState } from 'react';
 import PromoBar from './components/PromoBar.jsx';
 import Hero from './components/Hero.jsx';
 import { TrustGrid, Pricing, Features, Description, SizeGuide, Warranty, Footer } from './components/Sections.jsx';
+import Compare from './components/Compare.jsx';
 import Reviews from './components/Reviews.jsx';
 import { ProductStrip, OtherProducts } from './components/Products.jsx';
 import OrderForm from './components/OrderForm.jsx';
@@ -28,6 +29,7 @@ export default function ProductPage({ product, products }) {
         <TrustGrid product={product} />
         <Pricing product={product} onPick={pickTier} />
         <Features product={product} />
+        <Compare product={product} />
         <Description product={product} />
         <SizeGuide product={product} />
         <Warranty product={product} />

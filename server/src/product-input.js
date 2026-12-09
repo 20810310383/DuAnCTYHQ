@@ -155,6 +155,16 @@ export function sanitizeProduct(input = {}) {
       const row = { icon: text(i.icon, 12), image: image(i.image), title: text(i.title, 120), text: text(i.text, 500) };
       return row.image || row.title || row.text ? row : null;
     }),
+    compareHeading: heading(input.compareHeading),
+    compareUs: text(input.compareUs, 60),
+    compareThem: text(input.compareThem, 60),
+    compareUsImage: image(input.compareUsImage),
+    compareThemImage: image(input.compareThemImage),
+    comparisons: list(input.comparisons, (i) => {
+      const row = { title: text(i.title, 80), us: text(i.us, 200), them: text(i.them, 200), usImage: image(i.usImage), themImage: image(i.themImage) };
+      return row.us || row.them || row.usImage || row.themImage ? row : null;
+    }, 12),
+    compareNote: text(input.compareNote, 300),
     detailHeading: heading(input.detailHeading),
     detailImage: media(input.detailImage),
     specs: titled(input.specs),

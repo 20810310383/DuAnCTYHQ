@@ -1,0 +1,58 @@
+/* ===== So sánh hàng thật – hàng giả ===== */
+.block.compare { background: radial-gradient(120% 70% at 50% 0%, #38261a, var(--dark) 70%); color: var(--cream); }
+.compare .heading h2 { color: #fff; }
+.compare .heading span { color: var(--tan); }
+
+.cmp-table { max-width: 920px; margin: 0 auto; }
+.cmp-head, .cmp-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 8px; }
+.cmp-corner { display: none; }
+.cmp-head b { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; padding: 14px 8px 12px; text-align: center; font-size: 14px; line-height: 1.3; border-radius: 16px 16px 0 0; }
+.cmp-head small { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+.cmp-head .cmp-us { background: linear-gradient(180deg, #f6c96a, #e8a052); color: var(--dark); }
+.cmp-head .cmp-them { background: rgba(255, 255, 255, 0.07); color: #bcab9d; }
+
+/* Điện thoại: tên tiêu chí nằm ngang trên cùng, hai ô đối chiếu bên dưới */
+.cmp-row h3 { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 14px 0 8px; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--tan); }
+.cmp-row h3::before, .cmp-row h3::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(232, 160, 98, 0.45), transparent); }
+.cmp-cell { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 10px; text-align: center; font-size: 13px; line-height: 1.5; border-radius: 14px; border: 1px solid transparent; }
+.cmp-cell p { margin: 0; }
+
+/* Ảnh minh họa: hai bên cùng tỉ lệ để dễ đối chiếu */
+.cmp-shot { display: block; width: 100%; padding: 0; border: 0; border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 3; background: rgba(0, 0, 0, 0.25); cursor: zoom-in; }
+.cmp-shot img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+.cmp-shot:hover img { transform: scale(1.05); }
+.cmp-head .cmp-shot { margin-bottom: 7px; }
+.cmp-row .cmp-us { background: rgba(242, 184, 75, 0.12); border-color: rgba(242, 184, 75, 0.4); color: #fff; font-weight: 600; }
+.cmp-row .cmp-them { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.08); color: #b3a398; }
+
+.cmp-mark { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; }
+.cmp-mark svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.cmp-mark.yes { background: #2f9e5b; color: #fff; }
+.cmp-mark.no { background: rgba(217, 54, 30, 0.22); color: #ff8a75; }
+
+.cmp-note { margin: 14px auto 0; max-width: 520px; text-align: center; font-size: 11px; color: #9d8b7e; }
+.cmp-cta { display: block; margin: 16px auto 0; padding: 13px 26px; border-radius: 99px; border: 1px solid var(--yellow); background: transparent; color: var(--yellow); font-weight: 700; font-size: 14px; transition: background-color 0.3s ease, color 0.3s ease; }
+.cmp-cta:hover, .cmp-cta:active { background: var(--yellow); color: var(--dark); }
+
+/* Hiện dần khi cuộn tới */
+.cmp-row { opacity: 0; transition: opacity 0.7s ease; }
+.cmp-row.in { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .cmp-cell { transition: transform 0.7s cubic-bezier(0.22, 0.8, 0.3, 1); }
+  .cmp-row:not(.in) .cmp-us { transform: translateX(-18px); }
+  .cmp-row:not(.in) .cmp-them { transform: translateX(18px); }
+  .cmp-row .cmp-mark { transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.35s; }
+  .cmp-row:not(.in) .cmp-mark { transform: scale(0); }
+}
+
+/* Máy tính: bảng 3 cột */
+@media (min-width: 960px) {
+  .cmp-head, .cmp-row { grid-template-columns: 190px minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; }
+  .cmp-corner { display: flex; align-items: flex-end; padding-bottom: 12px; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: #9d8b7e; }
+  .cmp-head b { font-size: 17px; padding: 18px 12px 16px; }
+  .cmp-row { margin-top: 10px; }
+  .cmp-row h3 { grid-column: auto; padding: 0; font-size: 12px; }
+  .cmp-row h3::before, .cmp-row h3::after { display: none; }
+  .cmp-cell { flex-direction: row; gap: 12px; padding: 16px 18px; text-align: left; font-size: 14px; }
+  .cmp-row .cmp-shot { flex: none; width: 112px; }
+}

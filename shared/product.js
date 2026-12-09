@@ -54,6 +54,21 @@ export const defaultProduct = {
     { icon: '🔁', title: 'Đổi trả 7 ngày', text: 'Đổi size, đổi màu' },
     { icon: '🛡️', title: 'Bảo hành 1 năm', text: 'Lỗi nhà sản xuất' },
   ],
+  // So sánh với hàng giả da / hàng nhái giá rẻ (sửa ở /admin; xóa hết dòng thì mục này ẩn)
+  compareHeading: { kicker: 'PHÂN BIỆT THẬT – GIẢ', title: 'Khác nhau ở đâu so với hàng giả da?' },
+  compareUs: 'Dép da bò K255',
+  compareThem: 'Hàng giả da, hàng nhái',
+  compareUsImage: '',
+  compareThemImage: '',
+  comparisons: [
+    { title: 'Chất liệu quai', us: 'Da bò thật, chống nhăn, chống thấm nước', them: 'Thường là giả da PU, dễ nứt nổ, bong tróc' },
+    { title: 'Đường may, đế', us: 'Đế khâu thủ công, không lo bung keo', them: 'Chủ yếu dán keo, dễ hở và bung đế' },
+    { title: 'Mặt dưới đế', us: 'Cao su nguyên khối có rãnh chống trơn', them: 'Đế mỏng, nhanh mòn, dễ trơn trượt' },
+    { title: 'Cảm giác khi đi', us: 'Lót mềm, êm chân, không cọ đau', them: 'Cứng, bí chân, dễ cọ rát' },
+    { title: 'Bảo hành', us: 'Bảo hành 1 năm', them: 'Thường không bảo hành' },
+    { title: 'Mua và đổi trả', us: 'Kiểm tra hàng khi nhận, đổi trả 7 ngày', them: 'Khó đổi trả, khó liên hệ người bán' },
+  ],
+  compareNote: 'So sánh với loại dép giả da giá rẻ thường gặp trên thị trường, mang tính tham khảo.',
   featuresHeading: { kicker: 'VÌ SAO NÊN CHỌN K255', title: 'Da bò thật, khâu tay từng đường chỉ' },
   features: [
     { icon: '🐂', title: 'Da bò cao cấp', text: 'Chống nhăn, chống thấm nước, không bong tróc.' },
