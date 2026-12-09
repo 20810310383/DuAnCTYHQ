@@ -12,8 +12,22 @@
 .photo { margin-bottom: 14px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
 .photo img { width: 100%; height: auto; }
 .photo figcaption { padding: 8px 12px; font-size: 13px; color: var(--muted); text-align: center; }
-.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.duo img { aspect-ratio: 3 / 4; object-fit: cover; }
+/* Dải ảnh cận cảnh (PhotoCarousel): --per = số ô thấy được, --shift = số ô đang đẩy sang trái */
+.carousel { --per: 1.15; --gap: 10px; position: relative; margin-bottom: 14px; }
+.carousel.single { --per: 1; }
+.carousel-view { overflow: hidden; touch-action: pan-y; }
+.carousel-track { display: flex; gap: var(--gap); transform: translateX(calc(var(--shift) * (100% + var(--gap)) / var(--per) * -1)); }
+.carousel-track.moving { transition: transform 0.55s ease; }
+.carousel-item { flex: 0 0 calc((100% + var(--gap)) / var(--per) - var(--gap)); min-width: 0; }
+.carousel-item.zoomable { cursor: zoom-in; }
+.carousel-item .photo { display: flex; flex-direction: column; height: 100%; margin: 0; }
+.carousel-item img, .carousel-item .video, .carousel-item .embed { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.carousel-item .video { object-fit: contain; }
+.carousel .arrow { top: 42%; }
+/* Hàng 2 ô (ảnh / video xưởng) */
+.carousel.pair { --per: 2; }
+.carousel.pair.still .carousel-track { justify-content: center; }
+.carousel.pair .carousel-item img, .carousel.pair .carousel-item .video, .carousel.pair .carousel-item .embed { aspect-ratio: 3 / 4; }
 
 
 .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Photo } from './Media.jsx';
+import PhotoCarousel from './PhotoCarousel.jsx';
 import { money, scrollToOrder, telHref } from '../utils.js';
 
 // Mọi nội dung lấy từ dữ liệu sản phẩm (sửa ở /admin); mục nào để trống thì không hiện.
@@ -136,16 +137,8 @@ export function Description({ product }) {
           )}
         </div>
       )}
-      {detailPhotos.length > 0 && (
-        <div className="detail-photos">
-          {detailPhotos.map((p, i) => <Photo key={i} src={p.src} alt={p.caption || name} caption={p.caption} />)}
-        </div>
-      )}
-      {workshopPhotos.length > 0 && (
-        <div className="duo">
-          {workshopPhotos.map((p, i) => <Photo key={i} src={p.src} alt={p.caption || name} caption={p.caption} />)}
-        </div>
-      )}
+      {detailPhotos.length > 0 && <PhotoCarousel items={detailPhotos} name={name} />}
+      {workshopPhotos.length > 0 && <PhotoCarousel items={workshopPhotos} name={name} pair />}
       {blocks.map((b, i) => (
         <article key={i} className="story">
           {b.title && <h3>{b.title}</h3>}

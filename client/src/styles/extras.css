@@ -27,7 +27,6 @@ a.logo { text-decoration: none; }
 .video { display: block; width: 100%; max-height: 80vh; background: #000; }
 .slide .embed, .slide .video { height: 100%; aspect-ratio: auto; object-fit: contain; background: #000; }
 .gallery .embed, .gallery .video { flex: 0 0 46%; min-width: 0; aspect-ratio: 3 / 4; border-radius: 14px; }
-.duo .video, .duo .embed { aspect-ratio: 3 / 4; height: auto; }
 .story { max-width: 720px; margin: 22px auto 0; }
 .story h3 { font-size: 18px; margin-bottom: 6px; }
 .story p { font-size: 14px; white-space: pre-line; margin-bottom: 12px; }
