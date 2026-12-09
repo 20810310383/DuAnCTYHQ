@@ -33,6 +33,12 @@ export const blankProduct = (name = '', contact = defaultProduct.contact) => ({
   lead: '',
   promoText: 'Ưu đãi kết thúc sau',
   trust: [],
+  offerShow: true,
+  offerHeading: heading(''),
+  offerLead: '',
+  offerBanner: '',
+  offerItems: [],
+  offerAddons: true,
   compareHeading: heading('PHÂN BIỆT THẬT – GIẢ'),
   compareUs: 'Hàng của shop',
   compareThem: 'Hàng giả, hàng nhái',
@@ -65,7 +71,7 @@ function plain(doc) {
   const { _id, __v, createdAt, updatedAt, ...data } = doc;
   const isDefault = [data.slug, ...(data.aliases ?? [])].includes(defaultProduct.slug);
   const base = isDefault ? defaultProduct : blankProduct(data.name, defaultProduct.contact);
-  return { ...base, ...data };
+  return { ...base, ...data, contact: { ...base.contact, ...data.contact } };
 }
 
 export async function listProducts({ publishedOnly = false } = {}) {

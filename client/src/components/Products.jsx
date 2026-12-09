@@ -20,17 +20,19 @@ export function ProductStrip({ products, current }) {
 }
 
 export function OtherProducts({ products, current }) {
-  const others = products.filter((p) => p.slug !== current);
-  if (!others.length) return null;
+  // Sản phẩm đang xem đứng đầu, rồi tới các sản phẩm khác
+  const all = [...products.filter((p) => p.slug === current), ...products.filter((p) => p.slug !== current)];
+  if (all.length < 2) return null;
   return (
     <section className="block others">
       <div className="heading">
         <span>XEM THÊM</span>
-        <h2>Sản phẩm khác</h2>
+        <h2>Sản phẩm của shop</h2>
       </div>
       <div className="product-grid">
-        {others.map((p) => (
-          <a key={p.slug} {...linkTo(productPath(p.slug))} className="card product-card">
+        {all.map((p) => (
+          <a key={p.slug} {...linkTo(productPath(p.slug))} className={`card product-card${p.slug === current ? ' current' : ''}`} aria-current={p.slug === current ? 'page' : undefined}>
+            {p.slug === current && <em className="pc-now">Đang xem</em>}
             {p.image && <img src={p.image} alt={p.name} loading="lazy" />}
             <b>{p.name}</b>
             <span className="product-price">

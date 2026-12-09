@@ -155,6 +155,15 @@ export function sanitizeProduct(input = {}) {
       const row = { icon: text(i.icon, 12), image: image(i.image), title: text(i.title, 120), text: text(i.text, 500) };
       return row.image || row.title || row.text ? row : null;
     }),
+    offerShow: input.offerShow !== false,
+    offerHeading: heading(input.offerHeading),
+    offerLead: text(input.offerLead, 300),
+    offerBanner: media(input.offerBanner),
+    offerItems: list(input.offerItems, (o) => {
+      const row = { title: text(o.title, 120), text: text(o.text, 600), src: media(o.src), tag: text(o.tag, 30) };
+      return row.title || row.text || row.src ? row : null;
+    }, 12),
+    offerAddons: input.offerAddons !== false,
     compareHeading: heading(input.compareHeading),
     compareUs: text(input.compareUs, 60),
     compareThem: text(input.compareThem, 60),
@@ -186,6 +195,10 @@ export function sanitizeProduct(input = {}) {
     toasts: lines(input.toasts),
     toastsHidden: Boolean(input.toastsHidden),
     contact: {
+      shopName: text(contact.shopName, 60),
+      shopLogo: image(contact.shopLogo),
+      shopCity: text(contact.shopCity, 60),
+      fanpage: /^https?:\/\/[^\s]+$/i.test(text(contact.fanpage, 300)) ? text(contact.fanpage, 300) : '',
       slogan: text(contact.slogan, 160),
       phone: required(text(contact.phone, 20), 'số điện thoại liên hệ'),
       email: text(contact.email, 120),

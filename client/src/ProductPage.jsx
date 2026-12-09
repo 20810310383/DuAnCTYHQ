@@ -3,8 +3,10 @@ import PromoBar from './components/PromoBar.jsx';
 import Hero from './components/Hero.jsx';
 import { TrustGrid, Pricing, Features, Description, SizeGuide, Warranty, Footer } from './components/Sections.jsx';
 import Compare from './components/Compare.jsx';
+import ShopCard from './components/ShopCard.jsx';
+import Offers from './components/Offers.jsx';
 import Reviews from './components/Reviews.jsx';
-import { ProductStrip, OtherProducts } from './components/Products.jsx';
+import { OtherProducts } from './components/Products.jsx';
 import OrderForm from './components/OrderForm.jsx';
 import BuyBar from './components/BuyBar.jsx';
 import OfferToast from './components/OfferToast.jsx';
@@ -24,12 +26,12 @@ export default function ProductPage({ product, products }) {
     <div className="app">
       <PromoBar product={product} products={products} />
       <main>
-        <ProductStrip products={products} current={product.slug} />
         <Hero product={product} />
         <TrustGrid product={product} />
         <Pricing product={product} onPick={pickTier} />
         <Features product={product} />
         <Compare product={product} />
+        <Offers product={product} />
         <Description product={product} />
         <SizeGuide product={product} />
         <Warranty product={product} />
@@ -44,6 +46,7 @@ export default function ProductPage({ product, products }) {
           setQuantity={setQuantity}
         />
         <OtherProducts products={products} current={product.slug} />
+        <ShopCard contact={product.contact} />
       </main>
       <Footer product={product} />
       <BuyBar product={product} />

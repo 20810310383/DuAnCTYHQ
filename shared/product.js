@@ -54,6 +54,13 @@ export const defaultProduct = {
     { icon: '🔁', title: 'Đổi trả 7 ngày', text: 'Đổi size, đổi màu' },
     { icon: '🛡️', title: 'Bảo hành 1 năm', text: 'Lỗi nhà sản xuất' },
   ],
+  // Khu quảng cáo / ưu đãi + sản phẩm mua kèm (sửa ở /admin; để trống tiêu đề, nội dung và tắt mua kèm thì ẩn)
+  offerShow: true,
+  offerHeading: { kicker: '', title: '' },
+  offerLead: '',
+  offerBanner: '',
+  offerItems: [],
+  offerAddons: true,
   // So sánh với hàng giả da / hàng nhái giá rẻ (sửa ở /admin; xóa hết dòng thì mục này ẩn)
   compareHeading: { kicker: 'PHÂN BIỆT THẬT – GIẢ', title: 'Khác nhau ở đâu so với hàng giả da?' },
   compareUs: 'Dép da bò K255',
@@ -119,6 +126,10 @@ export const defaultProduct = {
     { text: 'Bảo hành 1 năm lỗi nhà sản xuất' },
   ],
   contact: {
+    shopName: 'KALAMITA',
+    shopLogo: '/images/kalamita-logo.png',
+    shopCity: 'Hà Nội',
+    fanpage: 'https://web.facebook.com/profile.php?id=61583129894957',
     slogan: 'Dép da bò khâu tay, êm chân, bền đẹp.',
     phone: '0845.637.386',
     email: 'astrakamira@gmail.com',

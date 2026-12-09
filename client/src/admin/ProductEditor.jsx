@@ -13,6 +13,7 @@ const SECTIONS = [
   ['Ảnh / video', 'Hình đầu trang', '.hero', 'Ảnh / video đầu trang'],
   ['Giá, màu, size', 'Gói mua, lựa chọn', '#uu-dai', 'Bảng gói giá ưu đãi'],
   ['Mua kèm', 'Bán thêm trong form đặt', '#addons', 'Mua kèm trong form đặt hàng'],
+  ['Quảng cáo, ưu đãi','Banner, khuyến mãi, mua kèm','.offers','Khu quảng cáo và mua kèm'],
   ['Cam kết, nổi bật', 'Điểm mạnh, so sánh', '.trust', 'Các ô cam kết dưới giá'],
   ['Mô tả chi tiết', 'Bài viết, thông số', '#chi-tiet', 'Mô tả chi tiết'],
   ['Size và chính sách', 'Bảng size, bảo hành', '#chon-size', 'Hướng dẫn chọn size'],
@@ -240,6 +241,24 @@ export default function ProductEditor({ slug, go }) {
       </Group>
 
       <Group n={4} tab={tab}>
+        <Check label="Hiển thị section này trên web (bỏ tick để ẩn, nội dung vẫn được giữ)" {...bind('offerShow')} />
+        {heading('offerHeading')}
+        <Text label="Lời giới thiệu ngắn (không bắt buộc)" area rows={3} {...bind('offerLead')} maxLength={300} />
+        <MediaInput label="Banner quảng cáo (ảnh hoặc video, không bắt buộc)" {...bind('offerBanner')} />
+        <List title="Các ưu đãi / quảng cáo (nhãn, tiêu đề, nội dung, ảnh hoặc video)" {...list('offerItems')} max={12} blank={{ tag: '', title: '', text: '', src: '' }} addLabel="Thêm ưu đãi">
+          {(o, change) => (
+            <>
+              <Text label="Nhãn nhỏ (vd QUÀ TẶNG, GIẢM 20%)" value={o.tag} onChange={(tag) => change({ tag })} maxLength={30} />
+              <Text label="Tiêu đề" value={o.title} onChange={(title) => change({ title })} maxLength={120} />
+              <Text label="Nội dung" area rows={3} value={o.text} onChange={(text) => change({ text })} maxLength={600} />
+              <MediaInput label="Ảnh / video" value={o.src} onChange={(src) => change({ src })} />
+            </>
+          )}
+        </List>
+        <Check label="Hiện các sản phẩm mua kèm (lấy từ mục Mua kèm) trong khu này" {...bind('offerAddons')} />
+      </Group>
+
+      <Group n={5} tab={tab}>
         <div data-pv=".trust" data-pv-label="Các ô cam kết dưới giá">
           <p className="muted">Muốn dùng 4 ảnh: tải mỗi ảnh vào một ô. Nên để 4 ảnh cùng kích thước để thẳng hàng.</p>
           {titled('trust', 'Ô cam kết dưới giá', true, 'Ảnh (có ảnh thì web chỉ hiện ảnh, thay cho biểu tượng và chữ)')}
@@ -278,7 +297,7 @@ export default function ProductEditor({ slug, go }) {
         </div>
       </Group>
 
-      <Group n={5} tab={tab}>
+      <Group n={6} tab={tab}>
         {heading('detailHeading')}
         <MediaInput label="Ảnh chi tiết chính" value={p.detailImage} onChange={(v) => set({ detailImage: v })} />
         {titled('specs', 'Thông số')}
@@ -296,7 +315,7 @@ export default function ProductEditor({ slug, go }) {
         </List>
       </Group>
 
-      <Group n={6} tab={tab}>
+      <Group n={7} tab={tab}>
         {heading('sizeHeading')}
         <MediaInput label="Bảng chọn size" value={p.sizeImage} onChange={(v) => set({ sizeImage: v })} />
         <div data-pv="#bao-hanh" data-pv-label="Chính sách đổi trả, bảo hành">
@@ -305,7 +324,7 @@ export default function ProductEditor({ slug, go }) {
         </div>
       </Group>
 
-      <Group n={7} tab={tab}>
+      <Group n={8} tab={tab}>
         {heading('reviewHeading')}
         {pictures('reviewImages', 'Ảnh / video khách gửi', false)}
         <List title="Lời đánh giá (bấm vào từng dòng để sửa; trang hiện 5 nhận xét mỗi trang)" {...list('reviews')} blank={{ name: '', avatar: '', text: '', stars: 5, variant: '', date: '' }} max={200} addLabel="Thêm đánh giá">
@@ -325,13 +344,17 @@ export default function ProductEditor({ slug, go }) {
         </List>
       </Group>
 
-      <Group n={8} tab={tab}>
+      <Group n={9} tab={tab}>
         {heading('orderHeading')}
         {lines('orderPoints', 'Cam kết cạnh form đặt hàng (hiện trên máy tính)')}
         <Check label="Tắt khung ưu đãi góc dưới trái" {...bind('toastsHidden')} />
         {lines('toasts', 'Nội dung khung ưu đãi (để trống sẽ lấy từ gói giá và chính sách)')}
         <div className="fields">
           <div className="pv-part" data-pv=".footer" data-pv-label="Liên hệ ở chân trang">
+            <Text label="Tên shop (thẻ gắn fanpage)" {...sub('contact', 'shopName')} />
+            <MediaInput label="Logo shop (ảnh tròn)" imageOnly {...sub('contact', 'shopLogo')} />
+            <Text label="Tỉnh / thành của shop" {...sub('contact', 'shopCity')} />
+            <Text label="Link fanpage (https://…; để trống thì ẩn thẻ shop)" {...sub('contact', 'fanpage')} />
             <Text label="Khẩu hiệu cuối trang" {...sub('contact', 'slogan')} />
             <Text label="Số điện thoại *" {...sub('contact', 'phone')} />
             <Text label="Email" {...sub('contact', 'email')} />
