@@ -9,7 +9,9 @@ import { Heading } from './Sections.jsx';
 const PER_PAGE = 5;
 const PHOTOS_SHOWN = 5; // số ảnh khách hiện sẵn, phần còn lại gom vào ô "+N"
 const number = (n) => Number(n).toLocaleString('vi-VN');
-const starsOf = (r) => Math.min(5, Math.max(1, Math.round(Number(r.stars) || 5)));
+// Tạm hiển thị 100% đánh giá 5 sao. Muốn dùng số sao thật từng đánh giá: đặt lại thành
+// Math.min(5, Math.max(1, Math.round(Number(r.stars) || 5))).
+const starsOf = () => 5;
 const photosOf = (r) => [r.photo1, r.photo2, r.photo3].filter(Boolean);
 const dayOf = (date) => (/^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date.split('-').reverse().join('/') : '');
 // Chữ cái đầu của tên gọi (từ cuối cùng trong họ tên tiếng Việt)
@@ -69,7 +71,7 @@ export default function Reviews({ product }) {
 
   const counts = [5, 4, 3, 2, 1].map((star) => [star, reviews.filter((r) => starsOf(r) === star).length]);
   const average = reviews.length ? reviews.reduce((sum, r) => sum + starsOf(r), 0) / reviews.length : 0;
-  const score = Number(String(product.rating || '').replace(',', '.')) || average;
+  const score = reviews.length ? average : Number(String(product.rating || '').replace(',', '.')) || average;
   const hasDates = reviews.some((r) => dayOf(r.date));
 
   const shown = sort === 'newest' ? [...reviews].sort((a, b) => (b.date || '').localeCompare(a.date || '')) : reviews;
