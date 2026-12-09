@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { money } from '../utils.js';
 import { coverImage } from '../../../shared/media.js';
 import OrderSuccess from './OrderSuccess.jsx';
@@ -8,7 +8,12 @@ import Lightbox from './Lightbox.jsx';
 const SHOW_AREA = false;
 const empty = { name: '', phone: '', state: '', district: '', ward: '', address: '', note: '' };
 
-export default function OrderForm({ product, color, setColor, size, setSize, quantity, setQuantity }) {
+export default function OrderForm({ product, color, setColor, size, setSize, quantity, setQuantity, modal = false, onClose }) {
+  const p = modal ? 'm-' : ''; // tiền tố id để form trong modal không trùng id với form cuối trang
+  const dialogRef = useRef(null);
+  useEffect(() => {
+    if (modal) dialogRef.current?.showModal();
+  }, [modal]);
   const [form, setForm] = useState(empty);
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
@@ -30,7 +35,7 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
 
   const area = (key, label, options, reset) => (
     <select
-      id={key}
+      id={p + key}
       name={key}
       aria-label={label}
       aria-invalid={Boolean(errors[key])}
@@ -59,7 +64,7 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
   };
 
   const field = (key) => ({
-    id: key,
+    id: p + key,
     name: key,
     value: form[key],
     'aria-invalid': Boolean(errors[key]),
@@ -71,7 +76,7 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
 
   const showErrors = (found) => {
     setErrors(found);
-    const first = document.getElementById(Object.keys(found)[0]);
+    const first = document.getElementById(p + Object.keys(found)[0]);
     first?.focus({ preventScroll: true });
     first?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
@@ -137,8 +142,8 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
 
   const error = (key) => errors[key] && <span className="error">{errors[key]}</span>;
 
-  return (
-    <section className="block order" id="dat-hang">
+  const content = (
+    <section className={`block order${modal ? ' in-modal' : ''}`} id={p + 'dat-hang'}>
       <div className="heading">
         <span>{product.orderHeading?.kicker}</span>
         <h2>{product.orderHeading?.title}</h2>
@@ -164,12 +169,12 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
         <form className="card" onSubmit={submit} noValidate>
           <div className="row2">
             <div>
-              <label htmlFor="name">Họ và tên <b className="req">*</b></label>
+              <label htmlFor={p + 'name'}>Họ và tên <b className="req">*</b></label>
               <input {...field('name')} placeholder="Nguyễn Văn A" autoComplete="name" maxLength={80} required />
               {error('name')}
             </div>
             <div>
-              <label htmlFor="phone">Số điện thoại <b className="req">*</b></label>
+              <label htmlFor={p + 'phone'}>Số điện thoại <b className="req">*</b></label>
               <input {...field('phone')} type="tel" inputMode="tel" placeholder="09xx xxx xxx" autoComplete="tel" maxLength={15} required />
               {error('phone')}
             </div>
@@ -177,7 +182,7 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
 
           {SHOW_AREA && (
             <>
-              <label htmlFor="state">Khu vực nhận hàng <b className="req">*</b></label>
+              <label htmlFor={p + 'state'}>Khu vực nhận hàng <b className="req">*</b></label>
               <div className="areas">
                 {area('state', 'Tỉnh/thành', Object.keys(areas ?? {}), { district: '', ward: '' })}
                 {area('district', 'Quận/huyện', Object.keys(districts), { ward: '' })}
@@ -189,12 +194,12 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
             </>
           )}
 
-          <label htmlFor="address">Địa chỉ nhận hàng (chưa sáp nhập) <b className="req">*</b></label>
+          <label htmlFor={p + 'address'}>Địa chỉ nhận hàng (chưa sáp nhập) <b className="req">*</b></label>
           <input {...field('address')} placeholder="Số nhà, đường, thôn/xóm" autoComplete="street-address" maxLength={300} />
           {error('address')}
 
           {product.colors.length > 0 && (
-          <fieldset id="color" tabIndex={-1}>
+          <fieldset id={p + 'color'} tabIndex={-1}>
             <legend>Màu sắc: <b>{selectedColor.name}</b></legend>
             <div className="colors">
               {product.colors.map((c) => (
@@ -210,7 +215,7 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
           {error('color')}
 
           {product.sizes.length > 0 && (
-          <fieldset id="size" tabIndex={-1}>
+          <fieldset id={p + 'size'} tabIndex={-1}>
             <legend>Size</legend>
             <div className="sizes">
               {product.sizes.map((s) => (
@@ -221,7 +226,7 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
           )}
           {error('size')}
 
-          <fieldset id="quantity" tabIndex={-1}>
+          <fieldset id={p + 'quantity'} tabIndex={-1}>
             <legend>Số lượng</legend>
             <div className="qty">
               {product.tiers.map((t) => (
@@ -243,7 +248,7 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
 
           <div className="extra">
           {offers.length > 0 && (
-            <div className="addons" id="addons" role="group" aria-label={product.addonTitle || 'Sản phẩm mua kèm'} tabIndex={-1}>
+            <div className="addons" id={p + 'addons'} role="group" aria-label={product.addonTitle || 'Sản phẩm mua kèm'} tabIndex={-1}>
               {product.addonTitle && <h3>{product.addonTitle}</h3>}
               {offers.map((a) => (
                 <label key={a.id} className={`addon${picked.includes(a.id) ? ' on' : ''}`}>
@@ -256,7 +261,7 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
             </div>
           )}
 
-          <label htmlFor="note">Ghi chú (không bắt buộc)</label>
+          <label htmlFor={p + 'note'}>Ghi chú (không bắt buộc)</label>
           <input {...field('note')} placeholder="Giờ nhận hàng, yêu cầu thêm..." maxLength={500} />
           {tier.qty > 1 && (product.colors.length > 0 || product.sizes.length > 0) && (
             <span className="tip">Muốn mỗi {product.unit} một màu hoặc size khác nhau? Ghi rõ vào ô trên.</span>
@@ -276,17 +281,39 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
         </form>
       )}
 
-      {done && celebrate && (
-        <OrderSuccess
-          order={done}
-          contactPhone={product.contact?.phone}
-          onClose={() => {
-            setCelebrate(false);
-            // Form đã thu lại thành thẻ xác nhận, đưa khách về đúng chỗ đó
-            document.getElementById('dat-hang')?.scrollIntoView({ block: 'start' });
-          }}
-        />
-      )}
     </section>
+  );
+
+  const success = done && celebrate && (
+    <OrderSuccess
+      order={done}
+      contactPhone={product.contact?.phone}
+      onClose={() => {
+        setCelebrate(false);
+        if (modal) {
+          onClose?.(); // đóng luôn modal form
+          return;
+        }
+        // Form đã thu lại thành thẻ xác nhận, đưa khách về đúng chỗ đó
+        document.getElementById('dat-hang')?.scrollIntoView({ block: 'start' });
+      }}
+    />
+  );
+
+  if (!modal) return <>{content}{success}</>;
+  return (
+    <>
+      <dialog
+        ref={dialogRef}
+        className="order-modal form-modal"
+        aria-label="Đặt hàng"
+        onClose={onClose}
+        onClick={(e) => { if (e.target === dialogRef.current) dialogRef.current.close(); }}
+      >
+        <button type="button" className="om-x" aria-label="Đóng" onClick={() => dialogRef.current?.close()}>×</button>
+        {content}
+      </dialog>
+      {success}
+    </>
   );
 }

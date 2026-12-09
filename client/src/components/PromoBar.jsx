@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useState } from 'react';
-import { scrollToOrder } from '../utils.js';
 import { linkTo } from '../router.js';
 import SiteMenu from './SiteMenu.jsx';
 
@@ -23,7 +22,7 @@ const wave = (text, from = 0) =>
     </Fragment>
   ));
 
-export default function PromoBar({ product, products = [] }) {
+export default function PromoBar({ product, products = [], onOrder }) {
   const [left, setLeft] = useState(() => timeLeft(product.promoEndsAt));
 
   useEffect(() => {
@@ -68,7 +67,7 @@ export default function PromoBar({ product, products = [] }) {
       <div className="brandbar">
         <a className="logo" {...linkTo('/')}>KALAMITA</a>
         <SiteMenu product={product} products={products} />
-        <button type="button" className="pill-btn" onClick={scrollToOrder}>Đặt hàng</button>
+        <button type="button" className="pill-btn" onClick={onOrder}>Đặt hàng</button>
       </div>
     </header>
   );

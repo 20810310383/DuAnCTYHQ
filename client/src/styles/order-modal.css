@@ -91,3 +91,74 @@ html:has(.order-modal[open]) { overflow: hidden; }
 @keyframes om-in { from { opacity: 0; translate: 0 24px; scale: 0.94; } }
 @keyframes om-fade { from { opacity: 0; } }
 @keyframes om-up { from { opacity: 0; translate: 0 10px; } }
+
+/* Modal form đặt hàng mở từ nút "Đặt hàng" ở header (OrderForm modal) */
+.form-modal { width: min(560px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); text-align: left; animation-duration: 0.3s; }
+.form-modal .order { display: block; padding: 18px 12px 14px; }
+.form-modal .order .preview { display: none; }
+.form-modal .order .heading { text-align: center; margin: 0 28px 10px; }
+.form-modal .order .heading h2 { font-size: 20px; }
+.form-modal .order form { border-width: 1px; box-shadow: none; }
+.form-modal .om-x { top: 10px; right: 10px; z-index: 3; }
+
+/* Làm vuông vắn, gọn mắt: một khung duy nhất, các ô đều và thẳng hàng */
+.form-modal { border-radius: 20px; }
+.form-modal .order { padding: 20px 18px 18px; }
+.form-modal .order .heading { margin: 0 32px 14px; }
+.form-modal .order .heading span { display: block; letter-spacing: 1px; }
+.form-modal .order form.card { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.form-modal .order label, .form-modal .order legend { margin: 14px 0 6px; font-size: 14px; }
+.form-modal .order .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-modal .order .row2 label { margin-top: 0; }
+.form-modal .order input { padding: 11px 12px; border-radius: 12px; }
+.form-modal .order fieldset { margin: 0; padding: 0; }
+.form-modal .order .colors { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.form-modal .order .colors .chip { flex-direction: column; align-items: stretch; gap: 4px; padding: 4px 4px 6px; text-align: center; border-radius: 12px; }
+.form-modal .order .colors img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 8px; }
+.form-modal .order .colors span { justify-content: center; font-size: 12.5px; }
+.form-modal .order .sizes { grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.form-modal .order .sizes .chip { aspect-ratio: 1; display: grid; place-items: center; padding: 0; border-radius: 12px; }
+.form-modal .order .qty { gap: 10px; padding-top: 14px; }
+.form-modal .order .qty .chip { padding: 10px 6px; border-radius: 12px; }
+.form-modal .order .summary { border-radius: 12px; }
+@media (max-width: 480px) {
+  .form-modal .order { padding: 16px 12px 14px; }
+  .form-modal .order .row2 { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .form-modal .order .row2 input { padding-left: 12px; padding-right: 10px; min-width: 0; }
+  .form-modal .order .colors { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Thấp lại cho cân đối: ô màu/size gọn, máy tính chia hai cột */
+.form-modal .order label, .form-modal .order legend { margin: 10px 0 5px; }
+.form-modal .order .colors { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.form-modal .order .colors .chip { flex-direction: row; align-items: center; gap: 6px; padding: 3px 6px 3px 3px; text-align: left; }
+.form-modal .order .colors img { width: 38px; height: 38px; aspect-ratio: auto; flex: none; }
+.form-modal .order .colors span { justify-content: flex-start; }
+.form-modal .order .sizes { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.form-modal .order .sizes .chip { aspect-ratio: auto; padding: 9px 0; }
+.form-modal .order .qty { padding-top: 12px; gap: 8px; }
+.form-modal .order .qty .chip { padding: 6px 4px; }
+.form-modal .order .cta { margin-top: 12px; }
+.form-modal .order .summary { margin: 12px 0 0; }
+@media (min-width: 700px) {
+  .form-modal { width: min(760px, calc(100vw - 32px)); }
+  .form-modal .order form.card { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; align-items: start; }
+  .form-modal .order form.card > * { grid-column: 1 / -1; }
+  .form-modal .order form.card > #m-color { grid-column: 1; }
+  .form-modal .order form.card > #m-size { grid-column: 2; }
+  .form-modal .order .sizes { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 699px) {
+  .form-modal .order .colors { grid-template-columns: repeat(3, 1fr); }
+  .form-modal .order .colors span { font-size: 12px; }
+}
+
+/* Chừa khoảng cách trên/dưới */
+.form-modal { max-height: calc(100dvh - 56px); }
+
+/* Ô nhập gọn hơn */
+.form-modal .order input { padding: 7px 11px; font-size: 16px; border-radius: 10px; }
+
+/* Sát mép trái/phải hơn: bỏ max-width mặc định của <dialog> (calc(100% - 6px - 2em)) */
+.form-modal { max-width: none; width: min(560px, calc(100vw - 10px)); }
+@media (min-width: 700px) { .form-modal { width: min(760px, calc(100vw - 32px)); } }

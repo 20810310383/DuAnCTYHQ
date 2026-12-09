@@ -115,9 +115,36 @@ export function Features({ product }) {
   );
 }
 
+// Ảnh/video trải nghiệm thực tế (đặt trước phần so sánh thật/giả)
+export function Experience({ product }) {
+  const { detailPhotos = [], workshopPhotos = [], name } = product;
+  if (!detailPhotos.length && !workshopPhotos.length) return null;
+  return (
+    <section className="block light" id="trai-nghiem">
+      {(
+        <Heading heading={(product.galleryHeading?.kicker || product.galleryHeading?.title) ? product.galleryHeading : { kicker: 'TRẢI NGHIỆM THỰC TẾ', title: 'Người dùng thật, chia sẻ thật' }} />
+      )}
+      {[[detailPhotos, false], [workshopPhotos, true]].map(([list, pair], k) => {
+        const pics = list.filter((p) => mediaType(p.src) === 'image');
+        const clips = list.filter((p) => mediaType(p.src) !== 'image');
+        return (
+          <Fragment key={k}>
+            {pics.length > 0 && <PhotoCarousel items={pics} name={name} pair={pair} />}
+            {clips.length > 0 && (
+              <div className="avideos">
+                {clips.map((v, i) => <AutoVideo key={`${v.src}-${i}`} src={v.src} alt={v.caption || name} />)}
+              </div>
+            )}
+          </Fragment>
+        );
+      })}
+    </section>
+  );
+}
+
 export function Description({ product }) {
-  const { detailImage, specs = [], detailPhotos = [], workshopPhotos = [], blocks = [], name } = product;
-  if (!detailImage && !specs.length && !detailPhotos.length && !workshopPhotos.length && !blocks.length) return null;
+  const { detailImage, specs = [], blocks = [], name } = product;
+  if (!detailImage && !specs.length && !blocks.length) return null;
   return (
     <section className="block light" id="chi-tiet">
       <Heading heading={product.detailHeading} />
@@ -139,23 +166,6 @@ export function Description({ product }) {
           )}
         </div>
       )}
-      {(detailPhotos.length > 0 || workshopPhotos.length > 0) && (
-        <Heading heading={(product.galleryHeading?.kicker || product.galleryHeading?.title) ? product.galleryHeading : { kicker: 'TRẢI NGHIỆM THỰC TẾ', title: 'Trải nghiệm của những người nổi tiếng' }} />
-      )}
-      {[[detailPhotos, false], [workshopPhotos, true]].map(([list, pair], k) => {
-        const pics = list.filter((p) => mediaType(p.src) === 'image');
-        const clips = list.filter((p) => mediaType(p.src) !== 'image');
-        return (
-          <Fragment key={k}>
-            {pics.length > 0 && <PhotoCarousel items={pics} name={name} pair={pair} />}
-            {clips.length > 0 && (
-              <div className="avideos">
-                {clips.map((v, i) => <AutoVideo key={`${v.src}-${i}`} src={v.src} alt={v.caption || name} />)}
-              </div>
-            )}
-          </Fragment>
-        );
-      })}
       {blocks.map((b, i) => (
         <article key={i} className="story">
           {b.title && <h3>{b.title}</h3>}

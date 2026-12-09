@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Media from './Media.jsx';
 import Lightbox from './Lightbox.jsx';
 import { mediaType } from '../../../shared/media.js';
@@ -7,7 +7,8 @@ import { Heading } from './Sections.jsx';
 // Khối đánh giá: điểm tổng, phân bố sao, danh sách phân trang.
 // Chỉ hiện đúng dữ liệu shop nhập ở /admin; phân bố sao đếm từ các nhận xét đang đăng.
 const PER_PAGE = 5;
-const PHOTOS_SHOWN = 5; // số ảnh khách hiện sẵn, phần còn lại gom vào ô "+N"
+// Ảnh khách chỉ hiện đúng 1 hàng (điện thoại 3 ô, máy tính 6 ô); ô cuối là "+N" gom phần còn lại
+const WIDE = '(min-width: 960px)';
 const number = (n) => Number(n).toLocaleString('vi-VN');
 // Tạm hiển thị 100% đánh giá 5 sao. Muốn dùng số sao thật từng đánh giá: đặt lại thành
 // Math.min(5, Math.max(1, Math.round(Number(r.stars) || 5))).
@@ -66,6 +67,13 @@ export default function Reviews({ product }) {
   const [zoom, setZoom] = useState({ list: [], index: null });
   const [allPhotos, setAllPhotos] = useState(false);
   const top = useRef(null);
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE);
+    const on = () => setWide(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
 
   if (!reviewImages.length && !reviews.length) return null;
 
@@ -85,7 +93,8 @@ export default function Reviews({ product }) {
   const open = (list, index) => setZoom({ list: list.map((src) => ({ src, alt: 'Ảnh khách hàng gửi' })), index });
   const customerPhotos = reviewImages.map((r) => r.src).filter((src) => mediaType(src) === 'image');
 
-  const visible = allPhotos ? reviewImages : reviewImages.slice(0, PHOTOS_SHOWN);
+  const perRow = wide ? 6 : 3;
+  const visible = allPhotos ? reviewImages : reviewImages.length <= perRow ? reviewImages : reviewImages.slice(0, perRow - 1);
   const hidden = reviewImages.slice(visible.length);
   const showMore = () => {
     // Trình phóng to chỉ xem được ảnh; nếu phần còn lại có video thì mở rộng lưới

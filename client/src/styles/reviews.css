@@ -59,3 +59,19 @@
   .rv-item { gap: 16px; padding: 22px 24px; }
   .rv-item:hover { background: #fffaf3; }
 }
+
+/* Gọn lại: tóm tắt đánh giá nhỏ hơn, ẩn các dòng sao không có đánh giá */
+.rv-summary { gap: 8px; margin-bottom: 12px; padding: 12px 16px; border-radius: 16px; }
+.rv-score { gap: 2px; }
+.rv-score strong { font-size: 34px; }
+.rv-score strong small { font-size: 15px; }
+.rv-score .rv-stars { font-size: 17px; }
+.rv-score p { font-size: 12px; }
+.rv-bars > div { padding: 1px 0; font-size: 12px; }
+.rv-bars > div.none { display: none; }
+.rv-bars i { height: 6px; }
+@media (min-width: 960px) {
+  .rv-summary { grid-template-columns: 240px minmax(0, 1fr); gap: 24px; padding: 14px 28px; }
+  .rv-score strong { font-size: 40px; }
+  .rv-bars { padding-left: 28px; }
+}

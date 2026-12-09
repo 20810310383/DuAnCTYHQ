@@ -228,3 +228,8 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--tan); borde
 /* Chỉ nhãn "Bán chạy" có hiệu ứng; ô số lượng đứng yên */
 .order .qty .chip.best { animation: none !important; transform: none; }
 .order .qty .chip.best::before, .order .qty .chip.best::after { display: none !important; animation: none !important; }
+
+/* Nhãn "Bán chạy" đẩy cao hơn, đập nhẹ từ đáy nhãn để không che dòng giá */
+.order .qty { padding-top: 14px; }
+.order .qty .chip.best .hot { top: -24px; transform-origin: 50% 100%; }
+@keyframes hot-beat { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.08); } }
