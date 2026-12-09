@@ -13,7 +13,7 @@
 .photo img { width: 100%; height: auto; }
 .photo figcaption { padding: 8px 12px; font-size: 13px; color: var(--muted); text-align: center; }
 /* Dải ảnh cận cảnh (PhotoCarousel): --per = số ô thấy được, --shift = số ô đang đẩy sang trái */
-.carousel { --per: 1.15; --gap: 10px; position: relative; margin-bottom: 14px; }
+.carousel { --per: 1; --gap: 10px; position: relative; margin-bottom: 14px; }
 .carousel.single { --per: 1; }
 .carousel-view { overflow: hidden; touch-action: pan-y; }
 .carousel-track { display: flex; gap: var(--gap); transform: translateX(calc(var(--shift) * (100% + var(--gap)) / var(--per) * -1)); }
