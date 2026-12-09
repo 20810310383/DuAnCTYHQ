@@ -68,3 +68,11 @@ label.addon.on { border-color: var(--red); background: #fff6f4; }
 .offer-toast p { margin: 0; font-size: 13px; line-height: 1.35; font-weight: 700; color: var(--dark); }
 .offer-toast button { position: absolute; top: 2px; right: 4px; padding: 2px 8px; border: 0; background: none; font-size: 18px; line-height: 1; color: var(--muted); cursor: pointer; }
 @media (min-width: 960px) { .offer-toast { left: 16px; bottom: 100px; } }
+
+/* Video riêng (không nằm trong slider) */
+.avideos { display: grid; gap: 12px; margin: 14px 0; }
+.avideo { position: relative; overflow: hidden; border-radius: 14px; background: #000; aspect-ratio: 9 / 16; max-height: 70vh; margin-inline: auto; width: 100%; }
+.avideos.wide .avideo { aspect-ratio: 16 / 9; }
+.avideo video, .avideo iframe { display: block; width: 100%; height: 100%; object-fit: contain; border: 0; pointer-events: none; }
+.avideo-shield { position: absolute; inset: 0; }
+.avideo-snd { position: absolute; right: 8px; bottom: 8px; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; cursor: pointer; }

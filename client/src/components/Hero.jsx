@@ -1,4 +1,6 @@
 import Slider from './Slider.jsx';
+import AutoVideo from './AutoVideo.jsx';
+import { mediaType } from '../../../shared/media.js';
 import { money, number, scrollToOrder } from '../utils.js';
 
 export default function Hero({ product }) {
@@ -7,6 +9,10 @@ export default function Hero({ product }) {
     product.reviewCount > 0 && `${number(product.reviewCount)} đánh giá`,
     product.soldCount > 0 && `${number(product.soldCount)} đã bán`,
   ].filter(Boolean).join(' · ');
+
+  const slides = product.slides ?? [];
+  const pictures = slides.filter((s) => mediaType(s.src) === 'image');
+  const videos = slides.filter((s) => mediaType(s.src) !== 'image');
 
   return (
     <section className="hero">
@@ -18,7 +24,12 @@ export default function Hero({ product }) {
         {product.name} <em>{product.tagline}</em>
       </h1>
 
-      <Slider key={product.slug} slides={product.slides ?? []} />
+      {pictures.length > 0 && <Slider key={product.slug} slides={pictures} />}
+      {videos.length > 0 && (
+        <div className="avideos">
+          {videos.map((v, i) => <AutoVideo key={`${v.src}-${i}`} src={v.src} alt={v.title} />)}
+        </div>
+      )}
 
       <div className="price-row">
         <span className="price">{money(product.price)}</span>

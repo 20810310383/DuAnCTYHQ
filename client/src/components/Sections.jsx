@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
+import { mediaType } from '../../../shared/media.js';
+import AutoVideo from './AutoVideo.jsx';
 import { Photo } from './Media.jsx';
 import PhotoCarousel from './PhotoCarousel.jsx';
 import { money, scrollToOrder, telHref } from '../utils.js';
@@ -137,8 +139,20 @@ export function Description({ product }) {
           )}
         </div>
       )}
-      {detailPhotos.length > 0 && <PhotoCarousel items={detailPhotos} name={name} />}
-      {workshopPhotos.length > 0 && <PhotoCarousel items={workshopPhotos} name={name} pair />}
+      {[[detailPhotos, false], [workshopPhotos, true]].map(([list, pair], k) => {
+        const pics = list.filter((p) => mediaType(p.src) === 'image');
+        const clips = list.filter((p) => mediaType(p.src) !== 'image');
+        return (
+          <Fragment key={k}>
+            {pics.length > 0 && <PhotoCarousel items={pics} name={name} pair={pair} />}
+            {clips.length > 0 && (
+              <div className="avideos">
+                {clips.map((v, i) => <AutoVideo key={`${v.src}-${i}`} src={v.src} alt={v.caption || name} />)}
+              </div>
+            )}
+          </Fragment>
+        );
+      })}
       {blocks.map((b, i) => (
         <article key={i} className="story">
           {b.title && <h3>{b.title}</h3>}
