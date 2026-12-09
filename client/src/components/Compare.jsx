@@ -62,12 +62,12 @@ export default function Compare({ product }) {
           <span className="cmp-corner" role="columnheader">Tiêu chí</span>
           <b className="cmp-us" role="columnheader">
             {usImage && <Shot src={usImage} alt={us} onOpen={open} />}
-            <small>Hàng thật</small>
+            {/* <small>Hàng thật</small> */}
             {product.compareUs}
           </b>
           <b className="cmp-them" role="columnheader">
             {themImage && <Shot src={themImage} alt={them} onOpen={open} />}
-            <small>Cần tránh</small>
+            {/* <small>Cần tránh</small> */}
             {product.compareThem}
           </b>
         </div>
