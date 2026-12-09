@@ -55,3 +55,43 @@ export default function AutoVideo({ src, alt }) {
   }
   return <Clip src={src} alt={alt} />;
 }
+
+// Hàng video dọc: slider vuốt ngang, thấy 2 video, tự chuyển mỗi lần 1 video rồi quay về đầu.
+// Tạm dừng khi khách đang chạm/rê chuột, hoặc đang nghe tiếng một video.
+export function VideoRow({ clips, name }) {
+  const row = useRef(null);
+  const hold = useRef(false);
+  const n = clips.length;
+
+  useEffect(() => {
+    const el = row.current;
+    if (!el || n <= 2) return undefined;
+    const id = setInterval(() => {
+      if (hold.current || document.hidden) return;
+      if ([...el.querySelectorAll('video')].some((v) => !v.paused && !v.muted)) return;
+      const first = el.children[0];
+      const step = first.offsetWidth + (parseFloat(getComputedStyle(el).columnGap) || 0);
+      const cur = Math.round(el.scrollLeft / step);
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+      el.scrollTo({ left: atEnd ? 0 : (cur + 1) * step, behavior: 'smooth' });
+    }, 4000);
+    return () => clearInterval(id);
+  }, [n]);
+
+  const stop = () => { hold.current = true; };
+  const resume = () => { setTimeout(() => { hold.current = false; }, 2500); };
+
+  return (
+    <div
+      className="avideos"
+      ref={row}
+      onTouchStart={stop}
+      onTouchEnd={resume}
+      onTouchCancel={resume}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && stop()}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && resume()}
+    >
+      {clips.map((v, i) => <AutoVideo key={`${v.src}-${i}`} src={v.src} alt={v.caption || name} />)}
+    </div>
+  );
+}
