@@ -233,3 +233,16 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--tan); borde
 .order .qty { padding-top: 14px; }
 .order .qty .chip.best .hot { top: -24px; transform-origin: 50% 100%; }
 @keyframes hot-beat { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.08); } }
+
+/* Form tren trang (khong phai modal): sat 2 ben, o mau tu chia deu hang */
+
+.order:not(.in-modal) .colors { grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); }
+
+.order:not(.in-modal) .colors:not(:has(> :nth-child(3))) .chip { justify-content: center; gap: 10px; padding-top: 5px; padding-bottom: 5px; font-size: 15.5px; }
+.order:not(.in-modal) .colors:not(:has(> :nth-child(3))) img { width: 46px; height: 46px; }
+
+@media (max-width: 959px) {
+
+  .order:not(.in-modal) { padding-left: 6px; padding-right: 6px; }
+
+}
