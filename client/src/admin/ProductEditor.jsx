@@ -1,30 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, unsaved } from './api.js';
 import { Text, Num, Check, MediaInput, List } from './fields.jsx';
 import { productPath } from '../router.js';
 import LivePreview from './LivePreview.jsx';
+import ProductNav from './ProductNav.jsx';
+import { SECTIONS } from './sections.js';
 
 // Giờ trên ô nhập là giờ máy đang dùng; lưu xuống dạng ISO
 const toLocal = (iso) => (iso ? new Date(new Date(iso) - new Date(iso).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '');
 
-// Menu bên trái: mỗi lần chỉ hiện một mục cho đỡ rối. [tên, mô tả ngắn, phần tương ứng trên web, chú thích xem trước]
-const SECTIONS = [
-  ['Thông tin chính', 'Tên, giá, khuyến mãi', '.hero', 'Đầu trang: tên, giá, giới thiệu'],
-  ['Ảnh / video', 'Hình đầu trang', '.hero', 'Ảnh / video đầu trang'],
-  ['Giá, màu, size', 'Gói mua, lựa chọn', '#uu-dai', 'Bảng gói giá ưu đãi'],
-  ['Mua kèm', 'Bán thêm trong form đặt', '#addons', 'Mua kèm trong form đặt hàng'],
-  ['Quảng cáo, ưu đãi','Banner, khuyến mãi, mua kèm','.offers','Khu quảng cáo và mua kèm'],
-  ['Cam kết, nổi bật', 'Điểm mạnh, so sánh', '.trust', 'Các ô cam kết dưới giá'],
-  ['Mô tả chi tiết', 'Bài viết, thông số', '#chi-tiet', 'Mô tả chi tiết'],
-  ['Size và chính sách', 'Bảng size, bảo hành', '#chon-size', 'Hướng dẫn chọn size'],
-  ['Đánh giá', 'Ảnh và lời khách', '#danh-gia', 'Đánh giá của khách'],
-  ['Đặt hàng, liên hệ', 'Form, thẻ bảo hành, chân trang', '#dat-hang', 'Phần đặt hàng'],
-];
-
 // Mục không được chọn chỉ ẩn đi (không gỡ), để ảnh đang tải lên không bị mất
-const Group = ({ n, tab, children }) => (
-  <section className="panel group" hidden={tab !== n} data-pv={SECTIONS[n][2]} data-pv-label={SECTIONS[n][3]}>
-    <h2>{SECTIONS[n][0]}</h2>
+const Group = ({ id, tab, children }) => (
+  <section className="panel group" data-section={id} hidden={tab !== id} data-pv={SECTIONS[id].pv} data-pv-label={SECTIONS[id].pvLabel}>
+    <h2>{SECTIONS[id].name}</h2>
     {children}
   </section>
 );
@@ -43,11 +31,12 @@ export default function ProductEditor({ slug, go }) {
 
   const [part, setPart] = useState(null);
   const [showPreview, setShowPreview] = useState(false);
-  const [tab, setTab] = useState(0);
-  const openTab = (n) => {
-    setTab(n);
-    setPart({ selector: SECTIONS[n][2], label: SECTIONS[n][3] });
-    window.scrollTo({ top: 0 });
+  const [tab, setTab] = useState('main');
+  const bodyRef = useRef(null);
+  const openTab = (id, toTop) => {
+    setTab(id);
+    setPart({ selector: SECTIONS[id].pv, label: SECTIONS[id].pvLabel });
+    if (toTop) window.scrollTo({ top: 0 });
   };
   // Tìm phần trang web ứng với chỗ đang bấm / đang gõ
   const point = (e) => {
@@ -146,16 +135,9 @@ export default function ProductEditor({ slug, go }) {
       </button>
       <div className={`live-layout${showPreview ? ' show' : ''}`}>
       <div className="live-form editor" onFocusCapture={point} onClickCapture={point}>
-      <nav className="tabs" aria-label="Các mục của sản phẩm">
-        {SECTIONS.map(([title, hint], n) => (
-          <button type="button" key={title} className={tab === n ? 'on' : ''} aria-current={tab === n} onClick={() => openTab(n)}>
-            <i>{n + 1}</i>
-            <span><b>{title}</b><small>{hint}</small></span>
-          </button>
-        ))}
-      </nav>
-      <div className="tab-body">
-      <Group n={0} tab={tab}>
+      <ProductNav tab={tab} onOpen={openTab} bodyRef={bodyRef} />
+      <div className="tab-body" ref={bodyRef}>
+      <Group id="main" tab={tab}>
         <Check label="Hiển thị trên web" {...bind('published')} />
         <div className="fields">
           <Text label="Tên sản phẩm *" {...bind('name')} />
@@ -177,29 +159,8 @@ export default function ProductEditor({ slug, go }) {
         <Text label="Đoạn giới thiệu" area {...bind('lead')} />
       </Group>
 
-      <Group n={1} tab={tab}>
-        <List {...list('slides')} blank={{ src: '', title: '', text: '', fit: 'contain' }} addLabel="Thêm ảnh/video">
-          {(s, change) => (
-            <>
-              <MediaInput label="Ảnh / video" value={s.src} onChange={(src) => change({ src })} />
-              <Text label="Tiêu đề trên ảnh" value={s.title} onChange={(title) => change({ title })} maxLength={120} />
-              <Text label="Chữ nhỏ" value={s.text} onChange={(text) => change({ text })} maxLength={160} />
-              <label className="f">
-                Kiểu hiển thị ảnh
-                <select value={s.fit || 'contain'} onChange={(e) => change({ fit: e.target.value })}>
-                  <option value="contain">Thấy trọn ảnh (nền sáng)</option>
-                  <option value="contain dark">Thấy trọn ảnh (nền tối)</option>
-                  <option value="cover">Phủ kín khung (cắt mép)</option>
-                </select>
-              </label>
-            </>
-          )}
-        </List>
-      </Group>
-
-      <Group n={2} tab={tab}>
-        {heading('priceHeading')}
-        <List title="Gói giá *" {...list('tiers')} max={10} blank={{ qty: '', total: '', shipping: 0, note: '', best: false }} addLabel="Thêm gói">
+      <Group id="options" tab={tab}>
+        <List title="Gói giá theo số lượng *" {...list('tiers')} max={10} blank={{ qty: '', total: '', shipping: 0, note: '', best: false }} addLabel="Thêm gói">
           {(t, change) => (
             <>
               <Num label="Số lượng" value={t.qty} onChange={(qty) => change({ qty })} />
@@ -226,7 +187,7 @@ export default function ProductEditor({ slug, go }) {
         </div>
       </Group>
 
-      <Group n={3} tab={tab}>
+      <Group id="addons" tab={tab}>
         <Text label="Tiêu đề phần mua kèm" {...bind('addonTitle')} />
         <List {...list('addons')} max={10} blank={{ label: '', price: '', image: '', enabled: true }} addLabel="Thêm sản phẩm mua kèm">
           {(a, change) => (
@@ -240,7 +201,66 @@ export default function ProductEditor({ slug, go }) {
         </List>
       </Group>
 
-      <Group n={4} tab={tab}>
+      <Group id="slides" tab={tab}>
+        <List {...list('slides')} blank={{ src: '', title: '', text: '', fit: 'contain' }} addLabel="Thêm ảnh/video">
+          {(s, change) => (
+            <>
+              <MediaInput label="Ảnh / video" value={s.src} onChange={(src) => change({ src })} />
+              <Text label="Tiêu đề trên ảnh" value={s.title} onChange={(title) => change({ title })} maxLength={120} />
+              <Text label="Chữ nhỏ" value={s.text} onChange={(text) => change({ text })} maxLength={160} />
+              <label className="f">
+                Kiểu hiển thị ảnh
+                <select value={s.fit || 'contain'} onChange={(e) => change({ fit: e.target.value })}>
+                  <option value="contain">Thấy trọn ảnh (nền sáng)</option>
+                  <option value="contain dark">Thấy trọn ảnh (nền tối)</option>
+                  <option value="cover">Phủ kín khung (cắt mép)</option>
+                </select>
+              </label>
+            </>
+          )}
+        </List>
+      </Group>
+
+      <Group id="trust" tab={tab}>
+        <p className="muted">Muốn dùng 4 ảnh: tải mỗi ảnh vào một ô. Nên để 4 ảnh cùng kích thước để thẳng hàng.</p>
+        {titled('trust', 'Ô cam kết dưới giá', true, 'Ảnh (có ảnh thì web chỉ hiện ảnh, thay cho biểu tượng và chữ)')}
+      </Group>
+
+      <Group id="gallery" tab={tab}>
+        {heading('galleryHeading')}
+        {pictures('detailPhotos', 'Ảnh / video cận cảnh')}
+        {pictures('workshopPhotos', 'Ảnh / video xưởng sản xuất')}
+      </Group>
+
+      <Group id="compare" tab={tab}>
+        <p className="muted">Chỉ ghi điều đúng với sản phẩm của bạn, không nêu tên thương hiệu khác. Xóa hết các dòng thì web ẩn mục này.</p>
+        {heading('compareHeading')}
+        <div className="fields">
+          <Text label="Tên cột sản phẩm của bạn" {...bind('compareUs')} maxLength={60} />
+          <Text label="Tên cột hàng so sánh" {...bind('compareThem')} maxLength={60} />
+        </div>
+        <p className="muted">Ảnh không bắt buộc. Nên tải ảnh theo cặp, cùng góc chụp, tỉ lệ ngang 4:3 để dễ đối chiếu.</p>
+        <div className="fields">
+          <MediaInput label="Ảnh sản phẩm của bạn" imageOnly value={p.compareUsImage} onChange={(v) => set({ compareUsImage: v })} />
+          <MediaInput label="Ảnh hàng so sánh" imageOnly value={p.compareThemImage} onChange={(v) => set({ compareThemImage: v })} />
+        </div>
+        <List title="Các tiêu chí so sánh" {...list('comparisons')} max={12} blank={{ title: '', us: '', them: '', usImage: '', themImage: '' }} addLabel="Thêm tiêu chí">
+          {(row, change) => (
+            <>
+              <Text label="Tiêu chí (vd Chất liệu)" value={row.title} onChange={(title) => change({ title })} maxLength={80} />
+              <Text label="Sản phẩm của bạn (ưu điểm)" area value={row.us} onChange={(us) => change({ us })} maxLength={200} />
+              <Text label="Hàng giả, hàng nhái (nhược điểm)" area value={row.them} onChange={(them) => change({ them })} maxLength={200} />
+              <div className="fields">
+                <MediaInput label="Ảnh bên bạn (không bắt buộc)" imageOnly value={row.usImage} onChange={(usImage) => change({ usImage })} />
+                <MediaInput label="Ảnh bên hàng giả (không bắt buộc)" imageOnly value={row.themImage} onChange={(themImage) => change({ themImage })} />
+              </div>
+            </>
+          )}
+        </List>
+        <Text label="Ghi chú cuối mục" {...bind('compareNote')} maxLength={300} />
+      </Group>
+
+      <Group id="offers" tab={tab}>
         <Check label="Hiển thị section này trên web (bỏ tick để ẩn, nội dung vẫn được giữ)" {...bind('offerShow')} />
         {heading('offerHeading')}
         <Text label="Lời giới thiệu ngắn (không bắt buộc)" area rows={3} {...bind('offerLead')} maxLength={300} />
@@ -255,55 +275,13 @@ export default function ProductEditor({ slug, go }) {
             </>
           )}
         </List>
-        <Check label="Hiện các sản phẩm mua kèm (lấy từ mục Mua kèm) trong khu này" {...bind('offerAddons')} />
+        <Check label="Hiện các sản phẩm mua kèm (lấy từ mục Sản phẩm mua kèm) trong khu này" {...bind('offerAddons')} />
       </Group>
 
-      <Group n={5} tab={tab}>
-        <div data-pv=".trust" data-pv-label="Các ô cam kết dưới giá">
-          <p className="muted">Muốn dùng 4 ảnh: tải mỗi ảnh vào một ô. Nên để 4 ảnh cùng kích thước để thẳng hàng.</p>
-          {titled('trust', 'Ô cam kết dưới giá', true, 'Ảnh (có ảnh thì web chỉ hiện ảnh, thay cho biểu tượng và chữ)')}
-        </div>
-        <div data-pv=".features" data-pv-label="Điểm nổi bật">
-          {heading('featuresHeading')}
-          {titled('features', 'Điểm nổi bật', true, 'Ảnh (thay cho biểu tượng, đẹp nhất là ảnh ngang tỉ lệ 4:3)')}
-        </div>
-        <div data-pv=".compare" data-pv-label="So sánh thật – giả">
-          <h3>So sánh với hàng giả, hàng nhái</h3>
-          <p className="muted">Chỉ ghi điều đúng với sản phẩm của bạn, không nêu tên thương hiệu khác. Xóa hết các dòng thì web ẩn mục này.</p>
-          {heading('compareHeading')}
-          <div className="fields">
-            <Text label="Tên cột sản phẩm của bạn" {...bind('compareUs')} maxLength={60} />
-            <Text label="Tên cột hàng so sánh" {...bind('compareThem')} maxLength={60} />
-          </div>
-          <p className="muted">Ảnh không bắt buộc. Nên tải ảnh theo cặp, cùng góc chụp, tỉ lệ ngang 4:3 để dễ đối chiếu.</p>
-          <div className="fields">
-            <MediaInput label="Ảnh sản phẩm của bạn" imageOnly value={p.compareUsImage} onChange={(v) => set({ compareUsImage: v })} />
-            <MediaInput label="Ảnh hàng so sánh" imageOnly value={p.compareThemImage} onChange={(v) => set({ compareThemImage: v })} />
-          </div>
-          <List title="Các tiêu chí so sánh" {...list('comparisons')} max={12} blank={{ title: '', us: '', them: '', usImage: '', themImage: '' }} addLabel="Thêm tiêu chí">
-            {(row, change) => (
-              <>
-                <Text label="Tiêu chí (vd Chất liệu)" value={row.title} onChange={(title) => change({ title })} maxLength={80} />
-                <Text label="Sản phẩm của bạn (ưu điểm)" area value={row.us} onChange={(us) => change({ us })} maxLength={200} />
-                <Text label="Hàng giả, hàng nhái (nhược điểm)" area value={row.them} onChange={(them) => change({ them })} maxLength={200} />
-                <div className="fields">
-                  <MediaInput label="Ảnh bên bạn (không bắt buộc)" imageOnly value={row.usImage} onChange={(usImage) => change({ usImage })} />
-                  <MediaInput label="Ảnh bên hàng giả (không bắt buộc)" imageOnly value={row.themImage} onChange={(themImage) => change({ themImage })} />
-                </div>
-              </>
-            )}
-          </List>
-          <Text label="Ghi chú cuối mục" {...bind('compareNote')} maxLength={300} />
-        </div>
-      </Group>
-
-      <Group n={6} tab={tab}>
+      <Group id="detail" tab={tab}>
         {heading('detailHeading')}
         <MediaInput label="Ảnh chi tiết chính" value={p.detailImage} onChange={(v) => set({ detailImage: v })} />
         {titled('specs', 'Thông số')}
-        {heading('galleryHeading')}
-        {pictures('detailPhotos', 'Ảnh / video cận cảnh')}
-        {pictures('workshopPhotos', 'Ảnh / video xưởng sản xuất')}
         <List title="Đoạn mô tả thêm (tiêu đề, bài viết, ảnh/video)" {...list('blocks')} blank={{ title: '', text: '', src: '', caption: '' }} addLabel="Thêm đoạn">
           {(b, change) => (
             <>
@@ -316,16 +294,29 @@ export default function ProductEditor({ slug, go }) {
         </List>
       </Group>
 
-      <Group n={7} tab={tab}>
-        {heading('sizeHeading')}
-        <MediaInput label="Bảng chọn size" value={p.sizeImage} onChange={(v) => set({ sizeImage: v })} />
-        <div data-pv="#bao-hanh" data-pv-label="Chính sách đổi trả, bảo hành">
-          {heading('policyHeading')}
-          <MediaInput label="Ảnh chính sách đổi trả, bảo hành" value={p.policyImage} onChange={(v) => set({ policyImage: v })} />
-        </div>
+      <Group id="features" tab={tab}>
+        {heading('featuresHeading')}
+        {titled('features', 'Điểm nổi bật', true, 'Ảnh (thay cho biểu tượng, đẹp nhất là ảnh ngang tỉ lệ 4:3)')}
       </Group>
 
-      <Group n={8} tab={tab}>
+      <Group id="size" tab={tab}>
+        {heading('sizeHeading')}
+        <MediaInput label="Bảng chọn size" value={p.sizeImage} onChange={(v) => set({ sizeImage: v })} />
+      </Group>
+
+      <Group id="policy" tab={tab}>
+        {heading('policyHeading')}
+        <MediaInput label="Ảnh chính sách đổi trả, bảo hành" value={p.policyImage} onChange={(v) => set({ policyImage: v })} />
+      </Group>
+
+      <Group id="order" tab={tab}>
+        {heading('orderHeading')}
+        {lines('orderPoints', 'Cam kết cạnh form đặt hàng (hiện trên máy tính)')}
+        <Check label="Tắt khung ưu đãi góc dưới trái" {...bind('toastsHidden')} />
+        {lines('toasts', 'Nội dung khung ưu đãi (để trống sẽ lấy từ gói giá và chính sách)')}
+      </Group>
+
+      <Group id="reviews" tab={tab}>
         {heading('reviewHeading')}
         {pictures('reviewImages', 'Ảnh / video khách gửi', false)}
         <List title="Lời đánh giá (bấm vào từng dòng để sửa; trang hiện 5 nhận xét mỗi trang)" {...list('reviews')} blank={{ name: '', avatar: '', text: '', stars: 5, variant: '', date: '' }} max={200} addLabel="Thêm đánh giá">
@@ -346,26 +337,21 @@ export default function ProductEditor({ slug, go }) {
         </List>
       </Group>
 
-      <Group n={9} tab={tab}>
-        {heading('orderHeading')}
-        {lines('orderPoints', 'Cam kết cạnh form đặt hàng (hiện trên máy tính)')}
-        <Check label="Tắt khung ưu đãi góc dưới trái" {...bind('toastsHidden')} />
-        {lines('toasts', 'Nội dung khung ưu đãi (để trống sẽ lấy từ gói giá và chính sách)')}
+      <Group id="card" tab={tab}>
+        <MediaInput label="Ảnh thẻ bảo hành (hiện ở cuối trang; để trống thì ẩn)" imageOnly value={p.warrantyCard} onChange={(v) => set({ warrantyCard: v })} />
+      </Group>
+
+      <Group id="contact" tab={tab}>
         <div className="fields">
-          <div className="pv-part" data-pv="#the-bao-hanh" data-pv-label="Thẻ bảo hành cuối trang">
-            <MediaInput label="Ảnh thẻ bảo hành (hiện ở cuối trang; để trống thì ẩn)" imageOnly value={p.warrantyCard} onChange={(v) => set({ warrantyCard: v })} />
-          </div>
-          <div className="pv-part" data-pv=".footer" data-pv-label="Liên hệ ở chân trang">
-            <Text label="Tên shop (thẻ gắn fanpage)" {...sub('contact', 'shopName')} />
-            <MediaInput label="Logo shop (ảnh tròn)" imageOnly {...sub('contact', 'shopLogo')} />
-            <Text label="Tỉnh / thành của shop" {...sub('contact', 'shopCity')} />
-            <Text label="Link fanpage (https://…; để trống thì ẩn thẻ shop)" {...sub('contact', 'fanpage')} />
-            <Text label="Khẩu hiệu cuối trang" {...sub('contact', 'slogan')} />
-            <Text label="Số điện thoại" {...sub('contact', 'phone')} />
-            <Text label="Email" {...sub('contact', 'email')} />
-            <Text label="Địa chỉ" {...sub('contact', 'address')} />
-            <Text label="Giờ làm việc" {...sub('contact', 'hours')} />
-          </div>
+          <Text label="Tên shop (thẻ gắn fanpage)" {...sub('contact', 'shopName')} />
+          <MediaInput label="Logo shop (ảnh tròn)" imageOnly {...sub('contact', 'shopLogo')} />
+          <Text label="Tỉnh / thành của shop" {...sub('contact', 'shopCity')} />
+          <Text label="Link fanpage (https://…; để trống thì ẩn thẻ shop)" {...sub('contact', 'fanpage')} />
+          <Text label="Khẩu hiệu cuối trang" {...sub('contact', 'slogan')} />
+          <Text label="Số điện thoại" {...sub('contact', 'phone')} />
+          <Text label="Email" {...sub('contact', 'email')} />
+          <Text label="Địa chỉ" {...sub('contact', 'address')} />
+          <Text label="Giờ làm việc" {...sub('contact', 'hours')} />
         </div>
       </Group>
       </div>

@@ -3,7 +3,7 @@ import express from 'express';
 import mongoose from 'mongoose';
 import rateLimit from 'express-rate-limit';
 import { Admin, Order, Product, Session } from './models.js';
-import { blankProduct, dbReady, findProduct, listProducts, summary, uniqueSlug } from './products.js';
+import { blankProduct, dbReady, findProduct, listProducts, orderImage, summary, uniqueSlug } from './products.js';
 import { MAX_IMAGE_MB, MAX_VIDEO_MB, imageType, saveImage, saveVideo, videoType } from './media.js';
 import {
   MIN_PASSWORD, endSession, hashPassword, requireAdmin, requireHeader, startSession, verifyPassword,
@@ -109,7 +109,8 @@ export function createAdminRouter() {
       Order.find(filter).sort({ createdAt: -1 }).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE).lean(),
       Order.countDocuments(filter),
     ]);
-    res.json({ items, total, page, pageSize: PAGE_SIZE });
+    const products = items.length ? await listProducts() : [];
+    res.json({ items: items.map((o) => ({ ...o, image: orderImage(o, products) })), total, page, pageSize: PAGE_SIZE });
   });
 
   router.patch('/orders/:id', json, async (req, res) => {

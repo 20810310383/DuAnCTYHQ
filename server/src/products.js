@@ -77,6 +77,13 @@ function plain(doc) {
   return { ...base, ...data, contact: { ...base.contact, ...data.contact } };
 }
 
+// Ảnh của sản phẩm khách đã đặt: đúng màu đã chọn, không có thì lấy ảnh bìa
+export function orderImage(order, products) {
+  const product = products.find((p) => p.slug === order.productSlug || p.aliases?.includes(order.productSlug));
+  if (!product) return '';
+  return product.colors?.find((c) => c.name === order.color)?.image || coverImage(product);
+}
+
 export async function listProducts({ publishedOnly = false } = {}) {
   // Mất database thì vẫn hiện được sản phẩm mặc định
   const products = dbReady()

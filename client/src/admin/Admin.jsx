@@ -5,15 +5,16 @@ import Dashboard from './Dashboard.jsx';
 import Orders from './Orders.jsx';
 import Customers from './Customers.jsx';
 import Products from './Products.jsx';
+import Icon from './Icon.jsx';
 import ProductEditor from './ProductEditor.jsx';
 import './admin.css';
 
 const TABS = [
-  ['/admin', 'Tổng quan'],
-  ['/admin/don-hang', 'Đơn hàng'],
-  ['/admin/khach-hang', 'Khách hàng'],
-  ['/admin/san-pham', 'Sản phẩm'],
-  ['/admin/tai-khoan', 'Tài khoản'],
+  ['/admin', 'Tổng quan', 'home'],
+  ['/admin/don-hang', 'Đơn hàng', 'orders'],
+  ['/admin/khach-hang', 'Khách hàng', 'customers'],
+  ['/admin/san-pham', 'Sản phẩm', 'products'],
+  ['/admin/tai-khoan', 'Tài khoản', 'account'],
 ];
 
 function Login({ onDone }) {
@@ -127,15 +128,31 @@ export default function Admin() {
   return (
     <div className="adm">
       <header className="adm-top">
-        <b>KALAMITA Admin</b>
+        <button type="button" className="adm-brand" onClick={() => go('/admin')}>
+          <span>K</span>
+          <b>KALAMITA<small>Trang quản trị</small></b>
+        </button>
         <nav>
-          {TABS.map(([to, label]) => (
-            <button type="button" key={to} className={to === active ? 'on' : ''} onClick={() => go(to)}>{label}</button>
+          {TABS.map(([to, label, icon]) => (
+            <button type="button" key={to} className={to === active ? 'on' : ''} aria-current={to === active ? 'page' : undefined} onClick={() => go(to)}>
+              <Icon name={icon} />
+              {label}
+            </button>
           ))}
         </nav>
         <span className="adm-user">
-          <a href="/" target="_blank" rel="noreferrer">Xem web</a>
-          <button type="button" onClick={logout}>Đăng xuất ({me.username})</button>
+          <a className="adm-act" href="/" target="_blank" rel="noreferrer" aria-label="Xem web" title="Xem web">
+            <Icon name="external" />
+            <em>Xem web</em>
+          </a>
+          <span className="adm-me">
+            <i>{me.username.slice(0, 1)}</i>
+            <b>{me.username}</b>
+          </span>
+          <button type="button" className="adm-act" onClick={logout} aria-label="Đăng xuất" title="Đăng xuất">
+            <Icon name="logout" />
+            <em>Đăng xuất</em>
+          </button>
         </span>
       </header>
       <main className="adm-main">
