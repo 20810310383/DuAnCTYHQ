@@ -335,7 +335,7 @@ export default function ProductEditor({ slug, go }) {
               <MediaInput imageOnly label="Ảnh đại diện (để trống sẽ hiện chữ cái đầu của tên)" value={item.avatar} onChange={(avatar) => change({ avatar })} />
               <Text label="Nội dung đánh giá (bắt buộc)" area value={item.text} onChange={(text) => change({ text })} maxLength={500} />
               {[1, 2, 3].map((n) => (
-                <MediaInput key={n} imageOnly label={`Ảnh kèm theo ${n}`} value={item[`photo${n}`]} onChange={(src) => change({ [`photo${n}`]: src })} />
+                <MediaInput key={n} label={`Ảnh / video kèm theo ${n}`} value={item[`photo${n}`]} onChange={(src) => change({ [`photo${n}`]: src })} />
               ))}
               <Num label="Số sao (1–5)" value={item.stars ?? 5} onChange={(stars) => change({ stars })} />
               <Text label="Phân loại đã mua (vd Nâu, size 41)" value={item.variant} onChange={(variant) => change({ variant })} maxLength={60} />

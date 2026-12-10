@@ -35,7 +35,7 @@ const titled = (value, extra = () => ({})) =>
     return row.title || row.text ? row : null;
   });
 const lines = (value) => list(value, (item) => (text(item.text, 500) ? { text: text(item.text, 500) } : null));
-// Nhận xét: bắt buộc có lời; tên, ảnh đại diện, số sao, phân loại, ngày, ảnh là tuỳ chọn (trống thì không lưu)
+// Nhận xét: bắt buộc có lời; tên, ảnh đại diện, số sao, phân loại, ngày, ảnh / video là tuỳ chọn (trống thì không lưu)
 const reviews = (value) =>
   list(value, (item) => {
     const row = { text: text(item.text, 500) };
@@ -46,9 +46,9 @@ const reviews = (value) =>
       stars: int(item.stars, 5) || '',
       variant: text(item.variant, 60),
       date: /^\d{4}-\d{2}-\d{2}$/.test(item.date) ? item.date : '',
-      photo1: image(item.photo1),
-      photo2: image(item.photo2),
-      photo3: image(item.photo3),
+      photo1: media(item.photo1),
+      photo2: media(item.photo2),
+      photo3: media(item.photo3),
     };
     for (const [key, v] of Object.entries(extra)) if (v) row[key] = v;
     return row;

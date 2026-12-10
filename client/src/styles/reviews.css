@@ -43,6 +43,8 @@
 .rv-photos button { width: 78px; height: 78px; overflow: hidden; border-radius: 12px; border: 1px solid var(--line); cursor: zoom-in; }
 .rv-photos img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.25s; }
 .rv-photos button:hover img { transform: scale(1.08); }
+/* Video kèm nhận xét: phát ngay tại chỗ nên ô to hơn ảnh */
+.rv-photos > .video, .rv-photos > .embed { width: 150px; aspect-ratio: 3 / 4; border: 0; border-radius: 12px; overflow: hidden; }
 
 .rv-pages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; padding: 14px; border-top: 1px solid var(--line); }
 .rv-pages button { min-width: 38px; height: 38px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; font-weight: 800; transition: border-color 0.2s, background-color 0.2s; }

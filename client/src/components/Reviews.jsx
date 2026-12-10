@@ -34,7 +34,8 @@ function pageList(page, total) {
 function ReviewItem({ review, onZoom }) {
   const name = (review.name || '').trim();
   const meta = [dayOf(review.date), review.variant && `Phân loại: ${review.variant}`].filter(Boolean);
-  const photos = photosOf(review);
+  const files = photosOf(review);
+  const photos = files.filter((src) => mediaType(src) === 'image'); // chỉ ảnh mới phóng to được
   return (
     <li className="rv-item">
       <span className="rv-avatar" aria-hidden="true">
@@ -45,8 +46,9 @@ function ReviewItem({ review, onZoom }) {
         <Stars value={starsOf(review)} />
         {meta.length > 0 && <small>{meta.join('  ·  ')}</small>}
         <p>{review.text}</p>
-        {photos.length > 0 && (
+        {files.length > 0 && (
           <div className="rv-photos">
+            {files.filter((src) => !photos.includes(src)).map((src) => <Media key={src} src={src} alt="Video kèm nhận xét" />)}
             {photos.map((src, i) => (
               <button type="button" key={i} onClick={() => onZoom(photos, i)} aria-label="Phóng to ảnh">
                 <img src={src} alt={`Ảnh kèm nhận xét ${i + 1}`} loading="lazy" />

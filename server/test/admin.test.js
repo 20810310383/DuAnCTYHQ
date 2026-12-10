@@ -108,4 +108,6 @@ test('đánh giá giữ tên, avatar, ngày; bỏ avatar link ngoài', () => {
   });
   assert.deepEqual(product.reviews[0], { text: 'Dép đẹp', name: 'Anh Nam', avatar: '/api/images/abc123', date: '2026-12-01' });
   assert.deepEqual(product.reviews[1], { text: 'Ổn' });
+  const [withVideo] = sanitizeProduct({ ...defaultProduct, reviews: [{ text: 'Có video', photo1: '/api/videos/aaaaaaaaaaaaaaaaaaaaaaaa', photo2: 'javascript:alert(1)' }] }).product.reviews;
+  assert.deepEqual(withVideo, { text: 'Có video', photo1: '/api/videos/aaaaaaaaaaaaaaaaaaaaaaaa' });
 });
