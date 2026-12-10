@@ -200,11 +200,9 @@ export function Warranty({ product }) {
 }
 
 const FOOTER_LINKS = [
+  ['danh-gia', 'Đánh giá'],
   ['uu-dai', 'Ưu đãi mua nhiều'],
   ['chi-tiet', 'Chi tiết sản phẩm'],
-  ['chon-size', 'Hướng dẫn chọn size'],
-  ['danh-gia', 'Đánh giá'],
-  ['dat-hang', 'Đặt hàng'],
 ];
 
 const ICONS = {
@@ -231,22 +229,6 @@ export function Footer({ product }) {
 
   return (
     <footer className="footer">
-      <div className="footer-inner footer-help">
-        <div>
-          <b>Cần tư vấn chọn size, chọn màu?</b>
-          {contact.hours && <span>Hỗ trợ {contact.hours}</span>}
-        </div>
-        <div className="footer-actions">
-          {contact.phone && (
-            <a className="footer-btn" href={telHref(contact.phone)}>
-              <Icon d={ICONS.phone} />
-              {contact.phone}
-            </a>
-          )}
-          <button type="button" className="footer-btn primary" onClick={scrollToOrder}>Đặt hàng ngay</button>
-        </div>
-      </div>
-
       <div className="footer-inner footer-cols">
         <div className="footer-brand">
           <div className="logo">KALAMITA</div>
@@ -271,7 +253,9 @@ export function Footer({ product }) {
         <nav aria-label="Chính sách">
           <h3>Chính sách</h3>
           <ul className="footer-links">
+            <li><a href="#dat-hang">Đặt hàng</a></li>
             <li><a href="https://www.kalamita.vn/chinhsachbaomat" target="_blank" rel="noreferrer">Chính sách bảo mật</a></li>
+            <li><a href="#chon-size">Hướng dẫn chọn size</a></li>
           </ul>
         </nav>
 

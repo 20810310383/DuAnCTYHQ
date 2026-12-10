@@ -144,6 +144,11 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
 
   const content = (
     <section className={`block order${modal ? ' in-modal' : ''}`} id={p + 'dat-hang'}>
+      <div className="order-brand">
+        <strong>KALAMITA</strong>
+        <b>Chính hãng - Uy tín tạo nên thương hiệu</b>
+        <em>Đúng như quảng cáo mới cần thanh toán</em>
+      </div>
       <div className="heading">
         <span>{product.orderHeading?.kicker}</span>
         <h2>{product.orderHeading?.title}</h2>

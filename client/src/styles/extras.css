@@ -73,3 +73,11 @@ label.addon.on { border-color: var(--red); background: #fff6f4; }
 .avideos:not(.wide) { --vgap: 4px; display: flex; gap: var(--vgap); overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
 .avideos:not(.wide)::-webkit-scrollbar { display: none; }
 .avideos:not(.wide) .avideo { flex: 0 0 calc((100% - var(--vgap)) / 2); width: auto; max-height: none; margin-inline: 0; scroll-snap-align: start; }
+
+/* Trình duyệt trong Zalo: không tự phát, hiện nút phát giữa video */
+.avideo iframe { pointer-events: auto; }
+.avideo:has(.avideo-shield) iframe { pointer-events: none; }
+.tap-play { position: absolute; inset: 0; z-index: 1; width: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.tap-play:not(.on)::before { content: ''; position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(0, 0, 0, .55); }
+.tap-play:not(.on)::after { content: ''; position: absolute; left: 50%; top: 50%; margin: -10px 0 0 -6px; border-style: solid; border-width: 10px 0 10px 16px; border-color: transparent transparent transparent #fff; }
+.vplay.tap-play { touch-action: pan-y; }

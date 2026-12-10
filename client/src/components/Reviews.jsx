@@ -10,9 +10,8 @@ const PER_PAGE = 5;
 // Ảnh khách chỉ hiện đúng 1 hàng (điện thoại 3 ô, máy tính 6 ô); ô cuối là "+N" gom phần còn lại
 const WIDE = '(min-width: 960px)';
 const number = (n) => Number(n).toLocaleString('vi-VN');
-// Tạm hiển thị 100% đánh giá 5 sao. Muốn dùng số sao thật từng đánh giá: đặt lại thành
-// Math.min(5, Math.max(1, Math.round(Number(r.stars) || 5))).
-const starsOf = () => 5;
+// Số sao của từng đánh giá (nhập trong trang quản trị), bỏ trống thì tính 5 sao.
+const starsOf = (r) => Math.min(5, Math.max(1, Math.round(Number(r.stars) || 5)));
 const photosOf = (r) => [r.photo1, r.photo2, r.photo3].filter(Boolean);
 const dayOf = (date) => (/^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date.split('-').reverse().join('/') : '');
 // Chữ cái đầu của tên gọi (từ cuối cùng trong họ tên tiếng Việt)
@@ -79,7 +78,8 @@ export default function Reviews({ product }) {
 
   const counts = [5, 4, 3, 2, 1].map((star) => [star, reviews.filter((r) => starsOf(r) === star).length]);
   const average = reviews.length ? reviews.reduce((sum, r) => sum + starsOf(r), 0) / reviews.length : 0;
-  const score = reviews.length ? average : Number(String(product.rating || '').replace(',', '.')) || average;
+  // Điểm tổng lấy theo số admin nhập, chưa nhập thì lấy trung bình các đánh giá
+  const score = Number(String(product.rating || '').replace(',', '.')) || average;
   const hasDates = reviews.some((r) => dayOf(r.date));
 
   const shown = sort === 'newest' ? [...reviews].sort((a, b) => (b.date || '').localeCompare(a.date || '')) : reviews;
@@ -110,7 +110,7 @@ export default function Reviews({ product }) {
       {score > 0 && (
         <div className="rv-summary">
           <div className="rv-score">
-            <strong>{score.toFixed(1)}<small>/5</small></strong>
+            <strong>{score.toFixed(1)}<small>/5.0</small></strong>
             <Stars value={score} />
             <p>
               {product.reviewCount > 0 && <span><b>{number(product.reviewCount)}</b> đánh giá</span>}

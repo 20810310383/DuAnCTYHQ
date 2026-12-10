@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { mediaType, youtubeId } from '../../../shared/media.js';
+import { inlineAttrs, noAutoplay, poster } from './inApp.js';
 
 // Video tải lên: không cho trình duyệt tự mở toàn màn hình (vuốt trên mobile hay kích hoạt nhầm);
 // chỉ nút toàn màn hình riêng ở góc mới mở.
@@ -8,6 +9,7 @@ const Video = ({ videoRef, src, alt, ...rest }) => {
   const ref = videoRef || local;
   const allowed = useRef(false); // chỉ true khi khách bấm nút toàn màn hình
   const [off, setOff] = useState(true); // đang tắt tiếng
+  const [playing, setPlaying] = useState(false);
   const toggleSound = () => {
     const v = ref.current;
     if (!v) return;
@@ -56,15 +58,17 @@ const Video = ({ videoRef, src, alt, ...rest }) => {
     <div className="video vbox">
       <video
         ref={ref}
-        src={src}
+        src={poster(src)}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
         disablePictureInPicture
         disableRemotePlayback
-        playsInline
+        {...inlineAttrs}
         preload="metadata"
         aria-label={alt || 'Video sản phẩm'}
         {...rest}
       />
-      <button type="button" className="vplay" onClick={toggle} aria-label="Phát / dừng video" />
+      <button type="button" className={`vplay${noAutoplay ? ' tap-play' : ''}${playing ? ' on' : ''}`} onClick={toggle} aria-label="Phát / dừng video" />
       <button type="button" className="vsnd" onClick={toggleSound} aria-label={off ? 'Bật tiếng' : 'Tắt tiếng'}>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" />{off ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M17 8.5a5 5 0 010 7M19.5 6a8.5 8.5 0 010 12" />}</svg>
       </button>
@@ -89,7 +93,7 @@ function AutoMedia({ src, alt }) {
       const show = entry.intersectionRatio >= 0.5;
       setVisible(show);
       if (youtube) return;
-      if (show) { if (el.paused && !document.fullscreenElement && !el.webkitDisplayingFullscreen) el.play().catch(() => {}); }
+      if (show) { if (!noAutoplay && el.paused && !document.fullscreenElement && !el.webkitDisplayingFullscreen) el.play().catch(() => {}); }
       else el.pause();
     }, { threshold: [0, 0.5] });
     watcher.observe(el);
@@ -104,7 +108,7 @@ function AutoMedia({ src, alt }) {
     <iframe
       ref={ref}
       className="embed"
-      src={`https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1${visible ? `&autoplay=1&mute=1&loop=1&playlist=${id}` : ''}`}
+      src={`https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1${visible && !noAutoplay ? `&autoplay=1&mute=1&loop=1&playlist=${id}` : ''}`}
       title={alt || 'Video sản phẩm'}
       allow="autoplay; accelerometer; encrypted-media; picture-in-picture; fullscreen"
       referrerPolicy="strict-origin-when-cross-origin"

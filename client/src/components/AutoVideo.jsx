@@ -3,16 +3,19 @@ import { mediaType, youtubeId } from '../../../shared/media.js';
 
 // Video hiển thị riêng, không nằm trong slider: tự phát (tắt tiếng, lặp lại), không có
 // thanh điều khiển và không có toàn màn hình. Khách chỉ bấm loa để bật/tắt tiếng.
+import { inlineAttrs, noAutoplay, poster } from './inApp.js';
+
 function Clip({ src, alt }) {
   const ref = useRef(null);
   const [muted, setMuted] = useState(true);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
     el.muted = true;
     const watcher = new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio >= 0.4) el.play().catch(() => {});
-      else el.pause();
+      if (entry.intersectionRatio < 0.4) el.pause();
+      else if (!noAutoplay) el.play().catch(() => {});
     }, { threshold: [0, 0.4] });
     watcher.observe(el);
     return () => watcher.disconnect();
@@ -26,7 +29,11 @@ function Clip({ src, alt }) {
 
   return (
     <div className="avideo">
-      <video ref={ref} src={src} muted loop playsInline disablePictureInPicture disableRemotePlayback preload="metadata" aria-label={alt || 'Video sản phẩm'} />
+      <video ref={ref} src={poster(src)} muted loop {...inlineAttrs} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} disablePictureInPicture disableRemotePlayback preload="metadata" aria-label={alt || 'Video sản phẩm'} />
+      {noAutoplay && (
+        <button type="button" className={`tap-play${playing ? ' on' : ''}`} aria-label="Phát / dừng video"
+          onClick={() => { const el = ref.current; if (el.paused) el.play().catch(() => {}); else el.pause(); }} />
+      )}
       <button type="button" className="avideo-snd" onClick={toggle} aria-label={muted ? 'Bật tiếng' : 'Tắt tiếng'}>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M4 9v6h4l5 4V5L8 9H4z" />
@@ -43,13 +50,13 @@ export default function AutoVideo({ src, alt }) {
     return (
       <div className="avideo">
         <iframe
-          src={`https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1&autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&fs=0&disablekb=1&modestbranding=1`}
+          src={`https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1&loop=1&playlist=${id}&fs=0&modestbranding=1${noAutoplay ? '' : '&autoplay=1&mute=1&controls=0&disablekb=1'}`}
           title={alt || 'Video sản phẩm'}
           allow="autoplay; encrypted-media"
           referrerPolicy="strict-origin-when-cross-origin"
           loading="lazy"
         />
-        <span className="avideo-shield" aria-hidden="true" />
+        {!noAutoplay && <span className="avideo-shield" aria-hidden="true" />}
       </div>
     );
   }
@@ -65,7 +72,7 @@ export function VideoRow({ clips, name }) {
 
   useEffect(() => {
     const el = row.current;
-    if (!el || n <= 2) return undefined;
+    if (!el || n <= 2 || noAutoplay) return undefined;
     const id = setInterval(() => {
       if (hold.current || document.hidden) return;
       if ([...el.querySelectorAll('video')].some((v) => !v.paused && !v.muted)) return;
