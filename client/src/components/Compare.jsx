@@ -88,7 +88,7 @@ export default function Compare({ product }) {
         ))}
       </div>
       {product.compareNote && <p className="cmp-note">{product.compareNote}</p>}
-      <button type="button" className="cmp-cta" onClick={scrollToOrder}>Đặt hàng thật, kiểm tra khi nhận</button>
+      <button type="button" className="cmp-cta" onClick={scrollToOrder}>Đặt hàng, kiểm tra khi nhận</button>
       <Lightbox images={shots} index={zoom} onIndex={setZoom} onClose={() => setZoom(null)} />
     </section>
   );
