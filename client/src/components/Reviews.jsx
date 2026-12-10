@@ -48,7 +48,7 @@ function ReviewItem({ review, onZoom }) {
         <p>{review.text}</p>
         {files.length > 0 && (
           <div className="rv-photos">
-            {files.filter((src) => !photos.includes(src)).map((src) => <Media key={src} src={src} alt="Video kèm nhận xét" />)}
+            {files.filter((src) => !photos.includes(src)).map((src) => <Media key={src} src={src} alt="Video kèm nhận xét" autoPlay />)}
             {photos.map((src, i) => (
               <button type="button" key={i} onClick={() => onZoom(photos, i)} aria-label="Phóng to ảnh">
                 <img src={src} alt={`Ảnh kèm nhận xét ${i + 1}`} loading="lazy" />
