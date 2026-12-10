@@ -79,3 +79,15 @@ label.addon.on { border-color: var(--red); background: #fff6f4; }
 .tap-play:not(.on)::before { content: ''; position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(0, 0, 0, .55); }
 .tap-play:not(.on)::after { content: ''; position: absolute; left: 50%; top: 50%; margin: -10px 0 0 -6px; border-style: solid; border-width: 10px 0 10px 16px; border-color: transparent transparent transparent #fff; }
 .vplay.tap-play { touch-action: pan-y; }
+
+/* Thẻ bảo hành cuối trang: nền tối, thẻ nằm trong khung viền vàng */
+.block.warranty-card { text-align: center; color: var(--cream); background: radial-gradient(120% 80% at 50% 0%, #38261a, var(--dark) 70%); }
+.warranty-card .heading span { color: var(--tan); }
+.warranty-card .heading h2 { color: #fff; }
+.wc-frame { display: block; width: 100%; max-width: 640px; margin: 0 auto; padding: 8px; border: 1px solid var(--tan); border-radius: 18px; background: rgb(255 255 255 / 6%); box-shadow: 0 18px 40px rgb(0 0 0 / 38%); cursor: zoom-in; transition: transform .2s; }
+.wc-frame img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.wc-hint { margin-top: 10px; font-size: 13px; opacity: .75; }
+@media (min-width: 960px) {
+  .wc-frame { padding: 12px; }
+  .wc-frame:hover { transform: translateY(-4px); }
+}

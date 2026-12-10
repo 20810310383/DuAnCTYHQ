@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import { mediaType } from '../../../shared/media.js';
 import { VideoRow } from './AutoVideo.jsx';
+import Lightbox from './Lightbox.jsx';
 import { Photo } from './Media.jsx';
 import PhotoCarousel from './PhotoCarousel.jsx';
 import { money, scrollToOrder, telHref } from '../utils.js';
@@ -197,6 +198,24 @@ export function Warranty({ product }) {
     );
   }
   return null;
+}
+
+// Ảnh thẻ bảo hành ở cuối trang, chạm vào để xem lớn
+export function WarrantyCard({ product }) {
+  const [index, setIndex] = useState(null);
+  const src = product.warrantyCard;
+  if (!src) return null;
+  const alt = `Thẻ bảo hành ${product.name}`;
+  return (
+    <section className="block warranty-card" id="the-bao-hanh">
+      <Heading heading={{ kicker: 'CAM KẾT TỪ SHOP', title: 'THẺ BẢO HÀNH' }} />
+      <button type="button" className="wc-frame" aria-label="Xem lớn thẻ bảo hành" onClick={() => setIndex(0)}>
+        <img src={src} alt={alt} loading="lazy" />
+      </button>
+      <p className="wc-hint">Chạm vào thẻ để xem lớn</p>
+      <Lightbox images={[{ src, alt }]} index={index} onIndex={setIndex} onClose={() => setIndex(null)} />
+    </section>
+  );
 }
 
 const FOOTER_LINKS = [

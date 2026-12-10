@@ -54,6 +54,7 @@ function toProduct(d) {
     features: rows(d.features).map((r) => ({ ...r, image: image(r.image) })).filter((r) => r.image || text(r.title) || text(r.text)),
     specs: titled(d.specs),
     policyImage: media(d.policyImage),
+    warrantyCard: media(d.warrantyCard),
     policies: titled(d.policies),
     reviews: rows(d.reviews).filter((r) => text(r.text)),
     orderPoints: rows(d.orderPoints).filter((r) => text(r.text)),

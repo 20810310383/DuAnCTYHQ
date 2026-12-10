@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import PromoBar from './components/PromoBar.jsx';
 import Hero from './components/Hero.jsx';
-import { TrustGrid, Pricing, Features, Experience, Description, SizeGuide, Warranty, Footer } from './components/Sections.jsx';
+import { TrustGrid, Pricing, Features, Experience, Description, SizeGuide, Warranty, WarrantyCard, Footer } from './components/Sections.jsx';
 import Compare from './components/Compare.jsx';
 import ShopCard from './components/ShopCard.jsx';
 import Offers from './components/Offers.jsx';
@@ -58,6 +58,7 @@ export default function ProductPage({ product, products }) {
         <Reviews product={product} />
         <OtherProducts products={products} current={product.slug} />
         <ShopCard contact={product.contact} />
+        <WarrantyCard product={product} />
       </main>
       <Footer product={product} />
       <OfferToast product={product} />

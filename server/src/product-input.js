@@ -49,6 +49,9 @@ const reviews = (value) =>
       photo1: media(item.photo1),
       photo2: media(item.photo2),
       photo3: media(item.photo3),
+      photo4: media(item.photo4),
+      photo5: media(item.photo5),
+      photo6: media(item.photo6),
     };
     for (const [key, v] of Object.entries(extra)) if (v) row[key] = v;
     return row;
@@ -188,6 +191,7 @@ export function sanitizeProduct(input = {}) {
     sizeImage: media(input.sizeImage),
     policyHeading: heading(input.policyHeading),
     policyImage: media(input.policyImage),
+    warrantyCard: image(input.warrantyCard),
     policies: titled(input.policies),
     reviewHeading: heading(input.reviewHeading),
     reviewImages: list(input.reviewImages, (i) => (media(i.src) ? { src: media(i.src) } : null)),
@@ -202,7 +206,7 @@ export function sanitizeProduct(input = {}) {
       shopCity: text(contact.shopCity, 60),
       fanpage: /^https?:\/\/[^\s]+$/i.test(text(contact.fanpage, 300)) ? text(contact.fanpage, 300) : '',
       slogan: text(contact.slogan, 160),
-      phone: required(text(contact.phone, 20), 'số điện thoại liên hệ'),
+      phone: text(contact.phone, 20),
       email: text(contact.email, 120),
       address: text(contact.address, 200),
       hours: text(contact.hours, 120),

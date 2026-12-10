@@ -32,6 +32,7 @@ export default function SiteMenu({ product, products }) {
     ['#chi-tiet', 'Chi tiết'],
     product.sizeImage && ['#chon-size', 'Chọn size'],
     product.policyImage && ['#bao-hanh', 'Bảo hành'],
+    product.warrantyCard && ['#the-bao-hanh', 'Thẻ bảo hành'],
     ['#danh-gia', 'Đánh giá'],
   ].filter(Boolean);
 

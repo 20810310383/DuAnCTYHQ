@@ -86,7 +86,7 @@ app.post('/api/orders', orderLimiter, async (req, res) => {
   if (errors) return res.status(400).json({ message: 'Thông tin chưa hợp lệ', errors });
   if (!dbReady()) {
     const { phone } = product.contact;
-    return res.status(503).json({ message: `Hệ thống đang bận, vui lòng gọi ${phone} để đặt hàng.` });
+    return res.status(503).json({ message: `Hệ thống đang bận, vui lòng ${phone ? `gọi ${phone} để đặt hàng` : 'thử lại sau ít phút'}.` });
   }
   const saved = await Order.create(order);
   res.status(201).json({ code: String(saved._id).slice(-6).toUpperCase(), total: saved.total });

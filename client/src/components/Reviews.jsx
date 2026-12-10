@@ -12,7 +12,9 @@ const WIDE = '(min-width: 960px)';
 const number = (n) => Number(n).toLocaleString('vi-VN');
 // Số sao của từng đánh giá (nhập trong trang quản trị), bỏ trống thì tính 5 sao.
 const starsOf = (r) => Math.min(5, Math.max(1, Math.round(Number(r.stars) || 5)));
-const photosOf = (r) => [r.photo1, r.photo2, r.photo3].filter(Boolean);
+const photosOf = (r) => [r.photo1, r.photo2, r.photo3, r.photo4, r.photo5, r.photo6].filter(Boolean);
+// Ảnh / video kèm nhận xét xếp 1 hàng 3 ô; nhiều hơn thì 2 ô đầu + ô "+N"
+const PER_ROW = 3;
 const dayOf = (date) => (/^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date.split('-').reverse().join('/') : '');
 // Chữ cái đầu của tên gọi (từ cuối cùng trong họ tên tiếng Việt)
 const initial = (name) => name.trim().split(/\s+/).pop().charAt(0).toUpperCase();
@@ -36,6 +38,10 @@ function ReviewItem({ review, onZoom }) {
   const meta = [dayOf(review.date), review.variant && `Phân loại: ${review.variant}`].filter(Boolean);
   const files = photosOf(review);
   const photos = files.filter((src) => mediaType(src) === 'image'); // chỉ ảnh mới phóng to được
+  const [all, setAll] = useState(false);
+  const ordered = [...files.filter((src) => !photos.includes(src)), ...photos]; // video đứng trước
+  const visible = all || ordered.length <= PER_ROW ? ordered : ordered.slice(0, PER_ROW - 1);
+  const hidden = ordered.slice(visible.length);
   return (
     <li className="rv-item">
       <span className="rv-avatar" aria-hidden="true">
@@ -48,12 +54,21 @@ function ReviewItem({ review, onZoom }) {
         <p>{review.text}</p>
         {files.length > 0 && (
           <div className="rv-photos">
-            {files.filter((src) => !photos.includes(src)).map((src) => <Media key={src} src={src} alt="Video kèm nhận xét" autoPlay />)}
-            {photos.map((src, i) => (
-              <button type="button" key={i} onClick={() => onZoom(photos, i)} aria-label="Phóng to ảnh">
-                <img src={src} alt={`Ảnh kèm nhận xét ${i + 1}`} loading="lazy" />
+            {visible.map((src) =>
+              photos.includes(src) ? (
+                <button type="button" key={src} onClick={() => onZoom(photos, photos.indexOf(src))} aria-label="Phóng to ảnh">
+                  <img src={src} alt={`Ảnh kèm nhận xét ${photos.indexOf(src) + 1}`} loading="lazy" />
+                </button>
+              ) : (
+                <Media key={src} src={src} alt="Video kèm nhận xét" autoPlay />
+              ),
+            )}
+            {hidden.length > 0 && (
+              <button type="button" className="rv-more" onClick={() => setAll(true)} aria-label={`Xem thêm ${hidden.length} ảnh / video`}>
+                {photos.includes(hidden[0]) && <img src={hidden[0]} alt="" loading="lazy" />}
+                <span>+{hidden.length}</span>
               </button>
-            ))}
+            )}
           </div>
         )}
       </div>

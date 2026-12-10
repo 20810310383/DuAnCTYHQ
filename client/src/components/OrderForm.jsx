@@ -134,7 +134,7 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
         setMessage(data.message);
       }
     } catch {
-      setMessage(`Không gửi được đơn. Vui lòng kiểm tra mạng hoặc gọi ${product.contact?.phone ?? 'shop'}.`);
+      setMessage(`Không gửi được đơn. Vui lòng kiểm tra mạng hoặc gọi ${product.contact?.phone || 'shop'}.`);
     } finally {
       setSending(false);
     }

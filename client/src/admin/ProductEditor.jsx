@@ -18,7 +18,7 @@ const SECTIONS = [
   ['Mô tả chi tiết', 'Bài viết, thông số', '#chi-tiet', 'Mô tả chi tiết'],
   ['Size và chính sách', 'Bảng size, bảo hành', '#chon-size', 'Hướng dẫn chọn size'],
   ['Đánh giá', 'Ảnh và lời khách', '#danh-gia', 'Đánh giá của khách'],
-  ['Đặt hàng, liên hệ', 'Form và chân trang', '#dat-hang', 'Phần đặt hàng'],
+  ['Đặt hàng, liên hệ', 'Form, thẻ bảo hành, chân trang', '#dat-hang', 'Phần đặt hàng'],
 ];
 
 // Mục không được chọn chỉ ẩn đi (không gỡ), để ảnh đang tải lên không bị mất
@@ -334,7 +334,8 @@ export default function ProductEditor({ slug, go }) {
               <Text label="Tên khách (để trống sẽ hiện: Khách hàng đã mua)" value={item.name} onChange={(name) => change({ name })} maxLength={60} />
               <MediaInput imageOnly label="Ảnh đại diện (để trống sẽ hiện chữ cái đầu của tên)" value={item.avatar} onChange={(avatar) => change({ avatar })} />
               <Text label="Nội dung đánh giá (bắt buộc)" area value={item.text} onChange={(text) => change({ text })} maxLength={500} />
-              {[1, 2, 3].map((n) => (
+              {/* Hiện 3 ô, điền gần hết thì mở thêm, tối đa 6 */}
+              {[1, 2, 3, 4, 5, 6].filter((n) => n <= 3 || item[`photo${n}`] || item[`photo${n - 1}`]).map((n) => (
                 <MediaInput key={n} label={`Ảnh / video kèm theo ${n}`} value={item[`photo${n}`]} onChange={(src) => change({ [`photo${n}`]: src })} />
               ))}
               <Num label="Số sao (1–5)" value={item.stars ?? 5} onChange={(stars) => change({ stars })} />
@@ -351,13 +352,16 @@ export default function ProductEditor({ slug, go }) {
         <Check label="Tắt khung ưu đãi góc dưới trái" {...bind('toastsHidden')} />
         {lines('toasts', 'Nội dung khung ưu đãi (để trống sẽ lấy từ gói giá và chính sách)')}
         <div className="fields">
+          <div className="pv-part" data-pv="#the-bao-hanh" data-pv-label="Thẻ bảo hành cuối trang">
+            <MediaInput label="Ảnh thẻ bảo hành (hiện ở cuối trang; để trống thì ẩn)" imageOnly value={p.warrantyCard} onChange={(v) => set({ warrantyCard: v })} />
+          </div>
           <div className="pv-part" data-pv=".footer" data-pv-label="Liên hệ ở chân trang">
             <Text label="Tên shop (thẻ gắn fanpage)" {...sub('contact', 'shopName')} />
             <MediaInput label="Logo shop (ảnh tròn)" imageOnly {...sub('contact', 'shopLogo')} />
             <Text label="Tỉnh / thành của shop" {...sub('contact', 'shopCity')} />
             <Text label="Link fanpage (https://…; để trống thì ẩn thẻ shop)" {...sub('contact', 'fanpage')} />
             <Text label="Khẩu hiệu cuối trang" {...sub('contact', 'slogan')} />
-            <Text label="Số điện thoại *" {...sub('contact', 'phone')} />
+            <Text label="Số điện thoại" {...sub('contact', 'phone')} />
             <Text label="Email" {...sub('contact', 'email')} />
             <Text label="Địa chỉ" {...sub('contact', 'address')} />
             <Text label="Giờ làm việc" {...sub('contact', 'hours')} />

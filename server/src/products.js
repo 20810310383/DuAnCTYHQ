@@ -59,6 +59,7 @@ export const blankProduct = (name = '', contact = defaultProduct.contact) => ({
   sizeImage: '',
   policyHeading: heading('BẢO HÀNH & ĐỔI TRẢ'),
   policyImage: '',
+  warrantyCard: '',
   policies: [],
   reviewHeading: heading('KHÁCH HÀNG NÓI GÌ'),
   reviewImages: [],
