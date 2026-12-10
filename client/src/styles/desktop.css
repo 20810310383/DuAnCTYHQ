@@ -25,7 +25,7 @@
   .thumbs button { width: 72px; height: 72px; }
   .hero > .slider { grid-column: 1; grid-row: 1 / -1; align-self: center; width: 100%; max-width: 560px; }
   .hero h1 { font-size: 34px; margin-bottom: 12px; }
-  .hero h1 em { font-size: inherit; margin-left: 12px; }
+  .hero h1 em { font-size: inherit; }
   .hero .price { font-size: 52px; }
   .tags { margin: 0 0 8px; }
   .hero .rating { font-size: 14px; }

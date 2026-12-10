@@ -33,6 +33,7 @@ export function OtherProducts({ products, current }) {
         {all.map((p) => (
           <a key={p.slug} {...linkTo(productPath(p.slug))} className={`card product-card${p.slug === current ? ' current' : ''}`} aria-current={p.slug === current ? 'page' : undefined}>
             {p.slug === current && <em className="pc-now">Đang xem</em>}
+            {p.originalPrice > p.price && <em className="pc-off">-{Math.round((1 - p.price / p.originalPrice) * 100)}%</em>}
             {p.image && <img src={p.image} alt={p.name} loading="lazy" />}
             <b>{p.name}</b>
             <span className="product-price">
