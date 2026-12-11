@@ -11,8 +11,8 @@ export function Heading({ heading }) {
   if (!heading?.kicker && !heading?.title) return null;
   return (
     <div className="heading">
-      <span>{heading.kicker}</span>
-      <h2>{heading.title}</h2>
+      {heading.kicker && <span>{heading.kicker}</span>}
+      {heading.title && <h2>{heading.title}</h2>}
     </div>
   );
 }

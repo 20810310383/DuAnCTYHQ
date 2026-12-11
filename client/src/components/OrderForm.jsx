@@ -3,6 +3,7 @@ import { money } from '../utils.js';
 import { coverImage } from '../../../shared/media.js';
 import OrderSuccess from './OrderSuccess.jsx';
 import Lightbox from './Lightbox.jsx';
+import { Heading } from './Sections.jsx';
 
 // Đặt true để hiện lại phần chọn tỉnh/thành, quận/huyện, phường/xã (và bắt buộc nhập)
 const SHOW_AREA = false;
@@ -149,10 +150,7 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
         <b>Chính hãng - Uy tín tạo nên thương hiệu</b>
         <em>Đúng như quảng cáo mới cần thanh toán</em>
       </div>
-      <div className="heading">
-        <span>{product.orderHeading?.kicker}</span>
-        <h2>{product.orderHeading?.title}</h2>
-      </div>
+      <Heading heading={product.orderHeading} />
       {/* Chỉ hiện trên máy tính: xem trước màu đang chọn cạnh form */}
       <aside className="preview">
         {previewImage && <img src={previewImage} alt={product.name} loading="lazy" />}

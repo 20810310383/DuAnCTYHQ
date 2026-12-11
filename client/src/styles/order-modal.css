@@ -104,6 +104,8 @@ html:has(.order-modal[open]) { overflow: hidden; }
 /* Làm vuông vắn, gọn mắt: một khung duy nhất, các ô đều và thẳng hàng */
 .form-modal { border-radius: 20px; }
 .form-modal .order { padding: 20px 18px 18px; }
+/* Không có tiêu đề: chừa chỗ để nút × không đè lên ô nhập */
+.form-modal .order:not(:has(.heading)) { padding-top: 50px; }
 .form-modal .order .heading { margin: 0 32px 14px; }
 .form-modal .order .heading span { display: block; letter-spacing: 1px; }
 .form-modal .order form.card { padding: 0; border: 0; border-radius: 0; background: transparent; }
