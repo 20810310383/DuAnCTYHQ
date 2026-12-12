@@ -47,7 +47,15 @@ if (TRUST_PROXY) app.set('trust proxy', Number(TRUST_PROXY));
 // frameSrc và referrerPolicy: để nhúng được video YouTube
 app.use(helmet({
   contentSecurityPolicy: {
-    directives: { upgradeInsecureRequests: null, frameSrc: ["'self'", 'https://www.youtube-nocookie.com'] },
+    directives: {
+      upgradeInsecureRequests: null,
+      frameSrc: ["'self'", 'https://www.youtube-nocookie.com'],
+      // Meta Pixel: đoạn mã inline trong index.html, tải fbevents.js và gửi sự kiện về facebook.com
+      // Cho cả họ tên miền facebook.com / facebook.net để Pixel không bị chặn khi Meta đổi địa chỉ phụ
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https://*.facebook.net', 'https://*.facebook.com'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+      connectSrc: ["'self'", 'https://*.facebook.com', 'https://*.facebook.net'],
+    },
   },
   referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
 }));
