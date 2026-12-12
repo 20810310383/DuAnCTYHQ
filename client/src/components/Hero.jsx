@@ -1,6 +1,4 @@
 import Slider from './Slider.jsx';
-import AutoVideo from './AutoVideo.jsx';
-import { mediaType } from '../../../shared/media.js';
 import { money, number, scrollToOrder } from '../utils.js';
 
 export default function Hero({ product }) {
@@ -11,17 +9,10 @@ export default function Hero({ product }) {
   ].filter(Boolean).join(' · ');
 
   const slides = product.slides ?? [];
-  const pictures = slides.filter((s) => mediaType(s.src) === 'image');
-  const videos = slides.filter((s) => mediaType(s.src) !== 'image');
 
   return (
     <section className="hero">
-      {pictures.length > 0 && <Slider key={product.slug} slides={pictures} />}
-      {videos.length > 0 && (
-        <div className="avideos">
-          {videos.map((v, i) => <AutoVideo key={`${v.src}-${i}`} src={v.src} alt={v.title} />)}
-        </div>
-      )}
+      {slides.length > 0 && <Slider key={product.slug} slides={slides} />}
 
       <div className="tags">
         {product.discountPercent > 0 && <span className="tag red">GIẢM {product.discountPercent}%</span>}

@@ -61,7 +61,7 @@ const Video = ({ videoRef, src, alt, ...rest }) => {
 
 // Video tự phát khi lọt vào khung nhìn, ra khỏi khung thì dừng.
 // Trình duyệt chỉ cho tự phát khi tắt tiếng, khách bấm loa để nghe.
-function AutoMedia({ src, alt }) {
+function AutoMedia({ src, alt, onEnded }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
   const youtube = mediaType(src) === 'youtube';
@@ -81,7 +81,8 @@ function AutoMedia({ src, alt }) {
   }, [src, youtube]);
 
   if (!youtube) {
-    return <Video videoRef={ref} src={src} alt={alt} muted loop />;
+    // Có onEnded (trong slider): phát hết 1 lần rồi báo để slider chuyển tiếp, không thì lặp lại
+    return <Video videoRef={ref} src={src} alt={alt} muted loop={!onEnded} onEnded={onEnded} />;
   }
   const id = youtubeId(src);
   return (
@@ -97,9 +98,9 @@ function AutoMedia({ src, alt }) {
 }
 
 // Ảnh, video tải lên hoặc video YouTube, chọn theo đường dẫn
-export default function Media({ src, alt = '', className, eager, autoPlay }) {
+export default function Media({ src, alt = '', className, eager, autoPlay, onEnded }) {
   const type = mediaType(src);
-  if (autoPlay && type !== 'image') return <AutoMedia src={src} alt={alt} />;
+  if (autoPlay && type !== 'image') return <AutoMedia src={src} alt={alt} onEnded={onEnded} />;
   if (type === 'youtube') {
     return (
       <iframe

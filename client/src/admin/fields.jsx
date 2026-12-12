@@ -67,7 +67,32 @@ export function MediaInput({ label, value, onChange, imageOnly }) {
 const nameOf = (item) => item.title || item.name || item.label || item.caption || item.note || item.text || (item.qty ? `Gói ${item.qty}` : '');
 
 // Danh sách thêm / bớt / đổi thứ tự. Mỗi lần mở một dòng.
-export function List({ title, items, onChange, blank, max = 30, addLabel = 'Thêm dòng', children }) {
+export function List({ title, items, onChange, blank, max = 30, addLabel = 'Thêm dòng', bulk, children }) {
+  // bulk = tên trường chứa ảnh/video (vd 'src'): thêm nút chọn nhiều file một lúc, mỗi file thành một dòng mới
+  const bulkId = useId();
+  const [bulkState, setBulkState] = useState({ busy: false, text: '' });
+  const pickMany = async (e) => {
+    const files = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    e.target.value = '';
+    const room = max - items.length;
+    if (!files.length || room <= 0) return;
+    const chosen = files.slice(0, room);
+    const failed = [];
+    for (let n = 0; n < chosen.length; n += 1) {
+      setBulkState({ busy: true, text: `Đang tải ${n + 1}/${chosen.length}: ${chosen[n].name}` });
+      try {
+        const url = chosen[n].type.startsWith('video/') ? await uploadVideo(chosen[n]) : await uploadImage(chosen[n]);
+        onChange((latest) => [...latest, { ...blank, [bulk]: url }]);
+      } catch (error) {
+        failed.push(`${chosen[n].name} (${error.message})`);
+      }
+    }
+    const skipped = files.length - chosen.length;
+    const notes = [];
+    if (failed.length) notes.push(`Không tải được: ${failed.join('; ')}`);
+    if (skipped) notes.push(`Bỏ qua ${skipped} file vì quá số lượng tối đa ${max}`);
+    setBulkState({ busy: false, text: notes.join('. ') || `Đã thêm ${chosen.length - failed.length} file` });
+  };
   // Cập nhật theo danh sách mới nhất: tải file xong muộn không ghi đè các ô vừa sửa
   const set = (i, changes) => onChange((latest) => latest.map((item, j) => (j === i ? { ...item, ...changes } : item)));
   const [open, setOpen] = useState(items.length === 1 ? 0 : -1);
@@ -99,7 +124,16 @@ export function List({ title, items, onChange, blank, max = 30, addLabel = 'Thê
           <div className="fields" hidden={open !== i}>{children(item, (changes) => set(i, changes))}</div>
         </div>
       ))}
-      <button type="button" className="btn add" disabled={items.length >= max} onClick={() => { setOpen(items.length); onChange([...items, { ...blank }]); }}>+ {addLabel}</button>
+      <div className="toolbar">
+        <button type="button" className="btn add" disabled={items.length >= max} onClick={() => { setOpen(items.length); onChange([...items, { ...blank }]); }}>+ {addLabel}</button>
+        {bulk && (
+          <label className="btn add">
+            {bulkState.busy ? 'Đang tải lên...' : '+ Tải nhiều ảnh/video cùng lúc'}
+            <input id={bulkId} type="file" multiple hidden disabled={bulkState.busy || items.length >= max} accept="image/*,video/mp4,video/webm" onChange={pickMany} />
+          </label>
+        )}
+      </div>
+      {bulkState.text && <p className={bulkState.busy ? 'hint' : 'bad'} role="status">{bulkState.text}</p>}
     </div>
   );
 }

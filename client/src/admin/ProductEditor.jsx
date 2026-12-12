@@ -91,7 +91,7 @@ export default function ProductEditor({ slug, go }) {
     </List>
   );
   const pictures = (key, title, withCaption = true) => (
-    <List title={title} {...list(key)} blank={{ src: '', caption: '' }} addLabel="Thêm ảnh/video">
+    <List title={title} {...list(key)} bulk="src" blank={{ src: '', caption: '' }} addLabel="Thêm ảnh/video">
       {(item, change) => (
         <>
           <MediaInput label="Ảnh / video" value={item.src} onChange={(src) => change({ src })} />
@@ -202,7 +202,7 @@ export default function ProductEditor({ slug, go }) {
       </Group>
 
       <Group id="slides" tab={tab}>
-        <List {...list('slides')} blank={{ src: '', title: '', text: '', fit: 'contain' }} addLabel="Thêm ảnh/video">
+        <List {...list('slides')} bulk="src" blank={{ src: '', title: '', text: '', fit: 'contain' }} addLabel="Thêm ảnh/video">
           {(s, change) => (
             <>
               <MediaInput label="Ảnh / video" value={s.src} onChange={(src) => change({ src })} />
@@ -265,7 +265,7 @@ export default function ProductEditor({ slug, go }) {
         {heading('offerHeading')}
         <Text label="Lời giới thiệu ngắn (không bắt buộc)" area rows={3} {...bind('offerLead')} maxLength={300} />
         <MediaInput label="Banner quảng cáo (ảnh hoặc video, không bắt buộc)" {...bind('offerBanner')} />
-        <List title="Các ưu đãi / quảng cáo (nhãn, tiêu đề, nội dung, ảnh hoặc video)" {...list('offerItems')} max={12} blank={{ tag: '', title: '', text: '', src: '' }} addLabel="Thêm ưu đãi">
+        <List title="Các ưu đãi / quảng cáo (nhãn, tiêu đề, nội dung, ảnh hoặc video)" {...list('offerItems')} bulk="src" max={12} blank={{ tag: '', title: '', text: '', src: '' }} addLabel="Thêm ưu đãi">
           {(o, change) => (
             <>
               <Text label="Nhãn nhỏ (vd QUÀ TẶNG, GIẢM 20%)" value={o.tag} onChange={(tag) => change({ tag })} maxLength={30} />
@@ -282,7 +282,7 @@ export default function ProductEditor({ slug, go }) {
         {heading('detailHeading')}
         <MediaInput label="Ảnh chi tiết chính" value={p.detailImage} onChange={(v) => set({ detailImage: v })} />
         {titled('specs', 'Thông số')}
-        <List title="Đoạn mô tả thêm (tiêu đề, bài viết, ảnh/video)" {...list('blocks')} blank={{ title: '', text: '', src: '', caption: '' }} addLabel="Thêm đoạn">
+        <List title="Đoạn mô tả thêm (tiêu đề, bài viết, ảnh/video)" {...list('blocks')} bulk="src" blank={{ title: '', text: '', src: '', caption: '' }} addLabel="Thêm đoạn">
           {(b, change) => (
             <>
               <Text label="Tiêu đề" value={b.title} onChange={(title) => change({ title })} />
