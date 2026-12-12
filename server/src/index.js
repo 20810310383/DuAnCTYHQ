@@ -97,7 +97,7 @@ app.post('/api/orders', orderLimiter, async (req, res) => {
     const { phone } = product.contact;
     return res.status(503).json({ message: `Hệ thống đang bận, vui lòng ${phone ? `gọi ${phone} để đặt hàng` : 'thử lại sau ít phút'}.` });
   }
-  const saved = await Order.create(order);
+  const saved = await Order.create({ ...order, ip: req.ip });
   res.status(201).json({ code: String(saved._id).slice(-6).toUpperCase(), total: saved.total });
   // Chạy nền, khách không phải chờ
   syncOrder(saved);

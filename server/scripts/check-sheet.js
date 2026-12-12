@@ -23,7 +23,7 @@ try {
     addons: [{ label: '1 DÂY THẮT LƯNG DA: 75K' }],
     note: '',
   });
-  console.log('Thành công! Mở Google Sheet, tab "DonHang" sẽ thấy dòng TEST.');
+  console.log('Thành công! Mở Google Sheet, tab "Đơn" sẽ thấy dòng TEST.');
   console.log(result.sheetUrl
     ? `Đơn được ghi vào: ${result.sheetUrl}`
     : 'Muốn in link file Sheet: dán lại Code.gs rồi triển khai phiên bản mới (xem HUONG-DAN.md).');

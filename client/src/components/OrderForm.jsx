@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { money } from '../utils.js';
+import { getTracking } from '../tracking.js';
 import { coverImage } from '../../../shared/media.js';
 import OrderSuccess from './OrderSuccess.jsx';
-import Lightbox from './Lightbox.jsx';
 import { Heading } from './Sections.jsx';
 
 // Đặt true để hiện lại phần chọn tỉnh/thành, quận/huyện, phường/xã (và bắt buộc nhập)
@@ -19,7 +19,6 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
-  const [zoom, setZoom] = useState(null);
   const [done, setDone] = useState(null);
   const [celebrate, setCelebrate] = useState(false); // modal chúc mừng
   const [areas, setAreas] = useState(null); // { tỉnh: { huyện: [xã] } }
@@ -112,6 +111,7 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
           size,
           quantity: tier.qty,
           addons: chosen.map((a) => a.id),
+          tracking: getTracking(),
         }),
       });
       const data = await res.json();
@@ -211,14 +211,13 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
             <div className="colors">
               {product.colors.map((c) => (
                 <button type="button" key={c.id} className={`chip${c.id === color ? ' on' : ''}`} aria-pressed={c.id === color} onClick={() => setColor(c.id)}>
-                  <img src={c.image} alt={`Xem ảnh màu ${c.name}`} loading="lazy" className="zoomable" onClick={(e) => { e.stopPropagation(); setColor(c.id); setZoom(product.colors.indexOf(c)); }} />
+                  <img src={c.image} alt="" loading="lazy" />
                   <span><i style={{ background: c.hex }} />{c.name}</span>
                 </button>
               ))}
             </div>
           </fieldset>
           )}
-          <Lightbox images={product.colors.map((c) => ({ src: c.image, alt: `${product.name} màu ${c.name}` }))} index={zoom} onIndex={(i) => { setZoom(i); setColor(product.colors[i].id); }} onClose={() => setZoom(null)} />
           {error('color')}
 
           {product.sizes.length > 0 && (

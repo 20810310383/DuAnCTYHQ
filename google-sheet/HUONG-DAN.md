@@ -1,6 +1,6 @@
 # Đổ đơn hàng về Google Sheet
 
-Mỗi đơn khách đặt được lưu vào MongoDB, sau đó tự thêm một dòng vào tab `DonHang`.
+Mỗi đơn khách đặt được lưu vào MongoDB, sau đó tự thêm một dòng vào tab tổng `Tất cả đơn` và tab riêng của mã SKU.
 Không cần Google Cloud, không cần thẻ thanh toán.
 
 ## 1. Tạo Sheet và dán script
@@ -51,12 +51,13 @@ Sau đó **tắt và chạy lại server** (`npm start`) để nhận cấu hìn
 - Đơn nào chưa lên được Sheet: `npm run sync:sheet` (không bị ghi trùng).
   Lệnh này gửi cả các đơn đặt trước khi bạn cấu hình.
 
-## Cập nhật: cột "Mua kèm (form_item100)" và "Sản phẩm"
+## Tab theo mã SKU
+- Đơn có mã SKU được ghi vào tab `Tất cả đơn` và tab `SKU <mã>` (tự tạo khi có đơn đầu tiên). Đơn không có SKU chỉ nằm ở `Tất cả đơn`. Tab `Đơn` cũ tự đổi tên thành `Tất cả đơn`.
+- Đổi mã SKU của sản phẩm thì đơn mới vào tab mới, tab cũ giữ nguyên.
+- Sửa tay ở một tab (ví dụ thêm ghi chú) không tự cập nhật sang tab kia.
+- Chia các đơn đã có trong tab `Tất cả đơn`: trong Apps Script chọn hàm `chiaTheoSku` rồi bấm **Chạy**.
 
-Nếu Sheet đã cài từ trước, cần dán lại script một lần:
-
+## Cập nhật script cho Sheet đã cài từ trước
 1. Mở Sheet > **Tiện ích mở rộng > Apps Script**.
 2. Xoá code cũ, dán toàn bộ nội dung `Code.gs` mới. Mã `SECRET` nằm trong Thuộc tính tập lệnh nên không bị mất.
 3. Bấm Lưu, rồi vào **Triển khai > Quản lý các bản triển khai > Sửa > Phiên bản mới > Triển khai**. URL giữ nguyên, không phải sửa `.env`.
-
-Hai cột mới nằm sau cột `ID`; tiêu đề được tự thêm khi có đơn đầu tiên gửi về.

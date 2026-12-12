@@ -13,7 +13,19 @@ const sheetNote = (order) => [
 export const sheetEnabled = () =>
   Boolean(process.env.GOOGLE_SHEET_WEBHOOK_URL && process.env.GOOGLE_SHEET_SECRET);
 
+const isId = (value) => /^\d{6,}$/.test(String(value ?? ''));
+
+// Hỗ trợ cả hai cách đặt tham số quảng cáo:
+//  - mới:  campaign_id / adset_id / ad_id
+//  - cũ:   utm_id = ID chiến dịch, utm_term = ID nhóm, utm_content = ID quảng cáo (hoặc tên quảng cáo)
+const adIds = (t = {}) => ({
+  campaignId: t.campaign_id || t.utm_id || '',
+  adsetId: t.adset_id || t.utm_term || '',
+  adId: t.ad_id || (isId(t.utm_content) ? t.utm_content : ''),
+});
+
 export const toRow = (order) => ({
+  ...newColumns(order),
   id: String(order._id),
   code: String(order._id).slice(-6).toUpperCase(),
   createdAt: new Date(order.createdAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
@@ -30,7 +42,34 @@ export const toRow = (order) => ({
   customerNote: order.note ?? '',
   form_item100: addonLabel(order),
   product: order.productName || defaultProduct.name,
+  campaign_id: adIds(order.tracking).campaignId,
+  adset_id: adIds(order.tracking).adsetId,
+  ad_id: adIds(order.tracking).adId,
+  utm_source: order.tracking?.utm_source ?? '',
+  utm_campaign: order.tracking?.utm_campaign ?? '',
+  utm_content: order.tracking?.utm_content ?? '',
 });
+
+// Các cột chi tiết cho tab "Đơn hàng" mới (địa chỉ tách riêng, đơn giá, link vào, IP...)
+function newColumns(order) {
+  const t = order.tracking ?? {};
+  const quantity = Number(order.quantity) || 0;
+  return {
+    street: order.address ?? '',
+    ward: order.ward ?? '',
+    district: order.district ?? '',
+    province: order.state ?? '',
+    sku: order.sku ?? '',
+    unitPrice: quantity ? Math.round((order.subtotal ?? 0) / quantity) : 0,
+    addonTotal: order.addonTotal ?? 0,
+    utm_medium: t.utm_medium ?? '',
+    campaignName: t.utm_campaign ?? '',
+    landingUrl: t.landing_url ?? '',
+    fbclid: t.fbclid ?? '',
+    ip: order.ip ?? '',
+    status: order.status ?? '',
+  };
+}
 
 export async function sendToSheet(order) {
   const res = await fetch(process.env.GOOGLE_SHEET_WEBHOOK_URL, {

@@ -1,4 +1,10 @@
-const clean = (v) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : '');
+export const TRACKING_KEYS = [
+  'campaign_id', 'adset_id', 'ad_id',
+  'utm_id', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid',
+  'landing_url',
+];
+
+const clean =(v) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : '');
 
 // Kiểm tra dữ liệu khách gửi và TỰ TÍNH TIỀN theo bảng giá của server (không tin giá từ trình duyệt).
 export function buildOrder(body, product) {
@@ -29,6 +35,13 @@ export function buildOrder(body, product) {
   if (addons.length !== wanted.length) errors.addons = 'Sản phẩm mua kèm đã thay đổi, vui lòng tải lại trang';
   if (Object.keys(errors).length) return { errors };
 
+  // Mã quảng cáo: chỉ nhận đúng các khóa cho phép, mỗi giá trị là chuỗi ngắn
+  const tracking = {};
+  for (const key of TRACKING_KEYS) {
+    const value = clean(body?.tracking?.[key]).slice(0, key === 'landing_url' ? 1000 : 200);
+    if (value) tracking[key] = value;
+  }
+
   return {
     order: {
       productSlug: product.slug,
@@ -50,6 +63,7 @@ export function buildOrder(body, product) {
       addons,
       addonTotal,
       total: tier.total + tier.shipping + addonTotal,
+      tracking,
     },
   };
 }

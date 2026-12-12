@@ -195,8 +195,6 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--tan); borde
 
 /* Bỏ khung ảnh nổi; chạm vào ảnh màu để phóng to */
 .order .color-banner { display: none; }
-.order .colors img.zoomable { cursor: zoom-in; }
-
 /* Bán chạy: hiệu ứng rõ hơn (nhảy nhẹ + vòng sáng lan + nhãn đập), luôn chạy */
 .order .qty .chip.best { animation: best-bounce 1.2s ease-in-out infinite !important; overflow: visible; }
 .order .qty .chip.best::before {

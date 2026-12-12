@@ -29,6 +29,8 @@ const orderSchema = new mongoose.Schema(
     state: String,
     district: String,
     ward: String,
+    tracking: { type: Object, default: {} }, // campaign_id, adset_id, ad_id, utm_*... từ đường dẫn quảng cáo
+    ip: String,
     sandboxStatus: String, // 'sent' | 'failed'
   },
   { timestamps: true },
