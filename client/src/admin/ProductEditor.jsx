@@ -202,7 +202,7 @@ export default function ProductEditor({ slug, go }) {
       </Group>
 
       <Group id="slides" tab={tab}>
-        <List {...list('slides')} bulk="src" blank={{ src: '', title: '', text: '', fit: 'contain' }} addLabel="Thêm ảnh/video">
+        <List {...list('slides')} max={100} bulk="src" blank={{ src: '', title: '', text: '', fit: 'contain' }} addLabel="Thêm ảnh/video">
           {(s, change) => (
             <>
               <MediaInput label="Ảnh / video" value={s.src} onChange={(src) => change({ src })} />

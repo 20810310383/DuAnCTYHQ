@@ -138,6 +138,10 @@ body.admin-body { background: #f3f4f6; color: #1f2430; }
 .list { margin: 10px 0; }
 .list-item { margin-bottom: 8px; padding: 6px 10px; border: 1px solid #e2e5ea; border-radius: 10px; background: #fafbfc; }
 .list-tools { display: flex; align-items: center; gap: 6px; }
+.list-tools .grip { flex: none; width: 22px; text-align: center; color: #8a93a3; font-size: 20px; line-height: 1; cursor: grab; user-select: none; }
+.list-tools .grip:active { cursor: grabbing; }
+.list-item.dragging { opacity: 0.4; }
+.list-item.dragover { outline: 2px dashed #2563eb; outline-offset: 2px; }
 .list-tools button { flex: none; width: 30px; height: 28px; border: 1px solid #cfd4dc; border-radius: 6px; background: #fff; cursor: pointer; }
 .list-tools .list-head { display: flex; flex: 1; align-items: center; gap: 8px; width: auto; height: 36px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font-weight: 600; text-align: left; }
 .list-head .mark { color: #6b7280; }

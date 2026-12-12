@@ -111,22 +111,6 @@ export default function Slider({ slides }) {
             </figure>
           ))}
         </div>
-        {slides.length > 1 && (
-          <>
-            <div className="dots">
-              {slides.map((s, i) => (
-                <button
-                  type="button"
-                  key={`${s.src}-${i}`}
-                  className={i === index ? 'on' : ''}
-                  aria-label={`Xem ảnh ${i + 1}`}
-                  aria-current={i === index}
-                  onClick={() => go(i)}
-                />
-              ))}
-            </div>
-          </>
-        )}
       </div>
       {slides.length > 1 && (
         <div className="thumbs" ref={strip}>

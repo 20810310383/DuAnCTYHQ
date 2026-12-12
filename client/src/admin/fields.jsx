@@ -102,12 +102,40 @@ export function List({ title, items, onChange, blank, max = 30, addLabel = 'Thê
     [next[i], next[i + step]] = [next[i + step], next[i]];
     onChange(next);
   };
+  // Kéo thả: nắm tay cầm ⠿ rồi kéo dòng tới vị trí mới
+  const [drag, setDrag] = useState({ from: -1, over: -1 });
+  const drop = (to) => {
+    const from = drag.from;
+    setDrag({ from: -1, over: -1 });
+    if (from < 0 || from === to) return;
+    const next = [...items];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    setOpen((o) => (o === from ? to : from < to && o > from && o <= to ? o - 1 : from > to && o >= to && o < from ? o + 1 : o));
+    onChange(next);
+  };
   return (
     <div className="list">
       {title && <h3>{title}</h3>}
       {items.map((item, i) => (
-        <div key={i} className={`list-item${open === i ? ' open' : ''}`}>
+        <div
+          key={i}
+          className={`list-item${open === i ? ' open' : ''}${drag.from === i ? ' dragging' : ''}${drag.over === i && drag.from !== i ? ' dragover' : ''}`}
+          onDragOver={(e) => { if (drag.from >= 0) { e.preventDefault(); if (drag.over !== i) setDrag((d) => ({ ...d, over: i })); } }}
+          onDrop={(e) => { e.preventDefault(); drop(i); }}
+        >
           <div className="list-tools">
+            {items.length > 1 && (
+              <span
+                className="grip"
+                role="img"
+                aria-label="Kéo để đổi vị trí"
+                title="Kéo để đổi vị trí"
+                draggable
+                onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); setDrag({ from: i, over: i }); }}
+                onDragEnd={() => setDrag({ from: -1, over: -1 })}
+              >⠿</span>
+            )}
             <button type="button" className="list-head" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
               <span className="mark">{open === i ? '▾' : '▸'}</span>
               {(item.src || item.image || item.avatar) && <span className="mini"><Media src={item.src || item.image || item.avatar} /></span>}

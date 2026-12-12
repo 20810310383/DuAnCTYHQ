@@ -114,7 +114,7 @@ export function sanitizeProduct(input = {}) {
           text: text(s.text, 160),
           fit: ['contain', 'cover', 'contain dark'].includes(s.fit) ? s.fit : 'contain',
         }
-      : null);
+      : null, 100);
   if (!slides.length) errors.push('Cần ít nhất 1 ảnh hoặc video ở đầu trang');
 
   let promoEndsAt = null;
