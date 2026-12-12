@@ -1,5 +1,6 @@
 // Gửi đơn hàng sang phần mềm bán hàng Sandbox, dùng đúng tên trường của form LadiPage cũ.
 import { addonLabel, otherProduct } from './order-label.js';
+import { findProduct } from './products.js';
 
 export const sandboxEnabled = () => Boolean(process.env.SANDBOX_API_URL);
 
@@ -24,8 +25,19 @@ export const toSandbox = (order) => ({
   form_item100: addonLabel(order), // mua kèm
 });
 
-export async function sendToSandbox(order) {
-  const res = await fetch(process.env.SANDBOX_API_URL, {
+// Thứ tự: link nhập ở trang quản trị > .env SANDBOX_URL_<ĐƯỜNG_DẪN_VIẾT_HOA> > SANDBOX_API_URL chung
+export async function sandboxUrlFor(order) {
+  const product = await findProduct(order.productSlug).catch(() => null);
+  const fromEnv = [product?.slug, ...(product?.aliases ?? [])]
+    .map((s) => s && process.env[`SANDBOX_URL_${s.toUpperCase().replace(/[^A-Z0-9]/g, '_')}`])
+    .find(Boolean);
+  return product?.sandboxUrl || fromEnv || process.env.SANDBOX_API_URL || '';
+}
+
+export async function sendToSandbox(order, url) {
+  const target = url || (await sandboxUrlFor(order));
+  if (!target) throw new Error('Chưa có link Sandbox cho sản phẩm này');
+  const res = await fetch(target, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(toSandbox(order)),
@@ -38,9 +50,10 @@ export async function sendToSandbox(order) {
 
 // Không bao giờ ném lỗi: đơn đã nằm trong MongoDB, đơn lỗi thì gửi lại bằng "npm run sync:sandbox".
 export async function syncSandbox(order) {
-  if (!sandboxEnabled()) return false;
   try {
-    await sendToSandbox(order);
+    const url = await sandboxUrlFor(order);
+    if (!url) return false;
+    await sendToSandbox(order, url);
     await order.updateOne({ sandboxStatus: 'sent' });
     return true;
   } catch (err) {

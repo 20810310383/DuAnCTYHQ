@@ -106,12 +106,13 @@ export default function ProductEditor({ slug, go }) {
     setMessage({});
     const { sizesText, tagsText, ...body } = p;
     try {
-      const saved = await api(`/products/${p.slug}`, {
+      const saved = await api(`/products/${slug}`, {
         method: 'PUT',
         body: { ...body, sizes: split(sizesText).map((s) => (/^\d+$/.test(s) ? Number(s) : s)), tags: split(tagsText) },
       });
       unsaved.value = false;
       setP({ ...saved, sizesText: (saved.sizes ?? []).join(', '), tagsText: (saved.tags ?? []).join(', ') });
+      if (saved.slug !== slug) go(`/admin/san-pham/${saved.slug}`);
       setMessage({ ok: saved.published ? 'Đã lưu, web đã cập nhật.' : 'Đã lưu. Sản phẩm đang ẩn, chưa hiện trên web.' });
     } catch (error) {
       setMessage({ error: error.message });
@@ -125,7 +126,7 @@ export default function ProductEditor({ slug, go }) {
         <button type="button" className="btn" onClick={() => go('/admin/san-pham')}>‹ Danh sách</button>
         <h2>
           {p.name}
-          <small className="url">Đường dẫn: {productPath(p.slug)} · đổi tên thì đường dẫn đổi theo, link cũ vẫn dùng được</small>
+          <small className="url">Đường dẫn: {productPath(p.slug)} · đổi đường dẫn thì link cũ vẫn tự chuyển sang link mới</small>
         </h2>
         {p.published && <a className="btn" href={productPath(p.slug)} target="_blank" rel="noreferrer">Xem trên web</a>}
       </div>
@@ -142,6 +143,8 @@ export default function ProductEditor({ slug, go }) {
         <div className="fields">
           <Text label="Tên sản phẩm *" {...bind('name')} />
           <Text label="SKU" {...bind('sku')} />
+          <Text label="Đường dẫn trang (sau tên miền, vd dkt1depk255fb)" {...bind('slug')} />
+          <Text label="Link Sandbox riêng của sản phẩm (trống = dùng link chung trong .env)" {...bind('sandboxUrl')} />
           <Text label="Dòng mô tả ngắn cạnh tên" {...bind('tagline')} />
           <Text label="Đơn vị (đôi, chiếc, bộ...)" {...bind('unit')} />
           <Num label="Giá bán hiển thị (đ)" {...bind('price')} />

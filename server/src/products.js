@@ -129,6 +129,12 @@ export const slugify = (value) =>
 // Sản phẩm nằm ngay dưới tên miền (/giay-k255) nên không được trùng đường dẫn của hệ thống
 const RESERVED = ['admin', 'api', 'assets', 'images', 'san-pham', 'xem-truoc', 'uploads'];
 
+// Đường dẫn đã bị hệ thống hoặc sản phẩm khác (kể cả link cũ) chiếm chưa
+export function slugTaken(slug, products, own) {
+  if (RESERVED.includes(slug)) return true;
+  return products.some((p) => p.slug !== own && [p.slug, ...(p.aliases ?? [])].includes(slug));
+}
+
 export function uniqueSlug(name, products, own) {
   const base = slugify(name);
   if (!base) return '';

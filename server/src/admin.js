@@ -3,7 +3,7 @@ import express from 'express';
 import mongoose from 'mongoose';
 import rateLimit from 'express-rate-limit';
 import { Admin, Order, Product, Session } from './models.js';
-import { blankProduct, dbReady, findProduct, listProducts, orderImage, summary, uniqueSlug } from './products.js';
+import { blankProduct, dbReady, findProduct, listProducts, orderImage, slugify, slugTaken, summary, uniqueSlug } from './products.js';
 import { MAX_IMAGE_MB, MAX_VIDEO_MB, imageType, saveImage, saveVideo, videoType } from './media.js';
 import {
   MIN_PASSWORD, endSession, hashPassword, requireAdmin, requireHeader, startSession, verifyPassword,
@@ -11,7 +11,7 @@ import {
 import { STATUSES, computeStats, sinceDate } from './stats.js';
 import { sanitizeProduct } from './product-input.js';
 import { sheetEnabled, syncOrder } from './sheet.js';
-import { sandboxEnabled, syncSandbox } from './sandbox.js';
+import { sandboxEnabled, sandboxUrlFor, syncSandbox } from './sandbox.js';
 
 const PAGE_SIZE = 20;
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -137,7 +137,7 @@ export function createAdminRouter() {
     const order = await findOrder(req, res);
     if (!order) return;
     const toSheet = req.body?.target === 'sheet';
-    if (!(toSheet ? sheetEnabled() : sandboxEnabled())) {
+    if (!(toSheet ? sheetEnabled() : await sandboxUrlFor(order))) {
       return res.status(400).json({ message: 'Kênh này chưa được cấu hình trong .env' });
     }
     const ok = await (toSheet ? syncOrder(order) : syncSandbox(order));
@@ -217,7 +217,12 @@ export function createAdminRouter() {
     const { product, errors } = sanitizeProduct(req.body);
     if (errors) return res.status(400).json({ message: errors.join('. ') });
     const { slug } = current;
-    const next = uniqueSlug(product.name, await listProducts(), slug) || slug;
+    // Đường dẫn do quản trị tự đặt; để trống thì giữ nguyên
+    const wanted = typeof req.body?.slug === 'string' ? slugify(req.body.slug) : '';
+    const next = wanted || slug;
+    if (next !== slug && slugTaken(next, await listProducts(), slug)) {
+      return res.status(400).json({ message: `Đường dẫn "${next}" đã được dùng, hãy chọn đường dẫn khác` });
+    }
     const aliases = [...new Set([...(current.aliases ?? []), slug])].filter((s) => s !== next);
     await Product.updateOne({ slug }, { $set: { ...product, slug: next, aliases } });
     res.json(await findProduct(next));

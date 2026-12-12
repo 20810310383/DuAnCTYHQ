@@ -62,7 +62,8 @@ app.get('/api/products', async (req, res) => res.json((await listProducts({ publ
 app.get('/api/products/:slug', async (req, res) => {
   const product = await findProduct(req.params.slug);
   if (!product?.published) return res.status(404).json({ message: 'Không tìm thấy sản phẩm' });
-  res.json(product);
+  const { sandboxUrl, ...publicProduct } = product; // link Sandbox là bí mật, không lộ ra ngoài
+  res.json(publicProduct);
 });
 
 // Ảnh, video tải lên từ trang quản trị

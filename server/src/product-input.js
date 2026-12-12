@@ -123,10 +123,14 @@ export function sanitizeProduct(input = {}) {
     else promoEndsAt = new Date(input.promoEndsAt).toISOString();
   }
 
+  const sandboxUrl = text(input.sandboxUrl, 500);
+  if (sandboxUrl && !/^https:\/\/[^\s]+$/.test(sandboxUrl)) errors.push('Link Sandbox phải bắt đầu bằng https://');
+
   const contact = input.contact ?? {};
   const product = {
     name: required(text(input.name, 120), 'tên sản phẩm'),
     sku: text(input.sku, 40),
+    sandboxUrl,
     published: Boolean(input.published),
     sortOrder: int(input.sortOrder, 9999) ?? 0,
     unit: text(input.unit, 20) || 'sản phẩm',
