@@ -129,7 +129,10 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
         });
         // Meta Pixel: ghi nhận lượt chuyển đổi khi server đã nhận đơn
         if (typeof window.fbq === 'function') {
-          window.fbq('track', 'Purchase', { value: Number(data.total) || 0, currency: 'VND', content_name: product.name, content_ids: [product.slug], content_type: 'product', num_items: tier.qty });
+          const order = { value: Number(data.total) || 0, currency: 'VND', content_name: product.name, content_ids: [product.slug], content_type: 'product', num_items: tier.qty };
+          window.fbq('track', 'Purchase', order);
+          // "Hoàn tất đăng ký": sự kiện quảng cáo đang chọn để tối ưu
+          window.fbq('track', 'CompleteRegistration', order);
         }
         setCelebrate(true);
         setForm(empty);
