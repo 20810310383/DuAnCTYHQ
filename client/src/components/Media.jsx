@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { mediaType, youtubeId } from '../../../shared/media.js';
-import { inlineAttrs, noAutoplay, poster } from './inApp.js';
+import { inlineAttrs, noAutoplay, poster, posterImage } from './inApp.js';
+import { pic } from './pic.js';
 
 // Video tải lên: luôn phát ngay trong trang, không có nút phóng to và không cho tự mở toàn màn hình
 // (vuốt trên mobile hay kích hoạt nhầm).
@@ -42,12 +43,13 @@ const Video = ({ videoRef, src, alt, ...rest }) => {
       <video
         ref={ref}
         src={poster(src)}
+        poster={posterImage(src)}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         disablePictureInPicture
         disableRemotePlayback
         {...inlineAttrs}
-        preload="metadata"
+        preload="none"
         aria-label={alt || 'Video sản phẩm'}
         {...rest}
       />
@@ -98,7 +100,7 @@ function AutoMedia({ src, alt, onEnded }) {
 }
 
 // Ảnh, video tải lên hoặc video YouTube, chọn theo đường dẫn
-export default function Media({ src, alt = '', className, eager, autoPlay, onEnded }) {
+export default function Media({ src, alt = '', className, eager, priority, sizes, autoPlay, onEnded }) {
   const type = mediaType(src);
   if (autoPlay && type !== 'image') return <AutoMedia src={src} alt={alt} onEnded={onEnded} />;
   if (type === 'youtube') {
@@ -116,12 +118,12 @@ export default function Media({ src, alt = '', className, eager, autoPlay, onEnd
   if (type === 'video') {
     return <Video src={src} alt={alt} />;
   }
-  return <img src={src} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} draggable="false" />;
+  return <img {...pic(src, sizes)} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} fetchPriority={priority} draggable="false" />;
 }
 
-export const Photo = ({ src, alt, caption, autoPlay }) => (
+export const Photo = ({ src, alt, caption, autoPlay, sizes }) => (
   <figure className="photo">
-    <Media src={src} alt={alt || caption} autoPlay={autoPlay} />
+    <Media src={src} alt={alt || caption} autoPlay={autoPlay} sizes={sizes} />
     {caption && <figcaption>{caption}</figcaption>}
   </figure>
 );

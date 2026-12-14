@@ -3,12 +3,14 @@
 import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
-import { coverImage } from '../../shared/media.js';
-import { findProduct, listProducts } from './products.js';
+import { coverImage, heroSizes, mediaType, sized, srcSet } from '../../shared/media.js';
+import { findProduct, listProducts, summary } from './products.js';
+import { shell } from './shell.js';
+import { publicProduct } from './variants.js';
 
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export function renderPage(html, { title, description, url, image }) {
+export function renderPage(html, { title, description, url, image }, head = '') {
   const tags = [
     `<link rel="canonical" href="${escape(url)}" />`,
     '<meta property="og:type" content="product" />',
@@ -16,6 +18,7 @@ export function renderPage(html, { title, description, url, image }) {
     `<meta property="og:description" content="${escape(description)}" />`,
     `<meta property="og:url" content="${escape(url)}" />`,
     image && `<meta property="og:image" content="${escape(image)}" />`,
+    head,
   ].filter(Boolean).join('\n    ');
   return html
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escape(title)}</title>`)
@@ -34,20 +37,51 @@ function seo(req, product, pathname) {
   };
 }
 
+// Gửi kèm dữ liệu sản phẩm để trang hiện ngay (khỏi chờ gọi API), và cho trình duyệt tải sớm ảnh đầu trang
+export async function bootHead(product, others) {
+  const products = others.map(summary);
+  const data = await publicProduct(product, products);
+  const first = product.slides?.[0];
+  let preload = '';
+  if (first && mediaType(first.src) === 'image') {
+    const set = srcSet(first.src);
+    const sizes = heroSizes(first.fit, data.imageSizes[first.src.slice(-24)]);
+    preload = set
+      ? `<link rel="preload" as="image" href="${escape(sized(first.src, 768))}" imagesrcset="${escape(set)}" imagesizes="${escape(sizes)}" fetchpriority="high" />\n    `
+      : `<link rel="preload" as="image" href="${escape(first.src)}" fetchpriority="high" />\n    `;
+  }
+  // thoát dấu < để nội dung sản phẩm không đóng được thẻ script
+  const json = JSON.stringify({ slug: product.slug, product: data, products }).replace(/</g, '\\u003c');
+  return {
+    head: `${preload}<script type="application/json" id="product-data">${json}</script>`,
+    body: shell(data, data.imageSizes),
+  };
+}
+
 export function mountPages(app, dist) {
   const index = path.join(dist, 'index.html');
   // Đọc lại mỗi lần để build giao diện mới không cần khởi động lại server
-  const send = (res, meta) => {
+  const send = (res, meta, boot) => {
+    res.set('Cache-Control', 'no-cache'); // trang luôn hỏi lại server để giá, ảnh mới hiện ngay
     if (!meta) return res.sendFile(index);
-    res.type('html').send(renderPage(fs.readFileSync(index, 'utf8'), meta));
+    const html = renderPage(fs.readFileSync(index, 'utf8'), meta, boot?.head);
+    res.type('html').send(boot ? html.replace('<div id="root"></div>', () => `<div id="root">${boot.body}</div>`) : html);
   };
   const query = (req) => req.originalUrl.slice(req.path.length);
 
-  app.use(express.static(dist, { index: false }));
+  // File trong assets/ có mã băm trong tên nên giữ lâu dài được
+  const assets = path.join(dist, 'assets') + path.sep;
+  app.use(express.static(dist, {
+    index: false,
+    setHeaders: (res, file) => res.setHeader('Cache-Control',
+      file.startsWith(assets) ? 'public, max-age=31536000, immutable'
+        : file.endsWith('.html') ? 'no-cache' : 'public, max-age=86400'),
+  }));
 
   app.get('/', async (req, res) => {
-    const [first] = await listProducts({ publishedOnly: true });
-    send(res, first && seo(req, first, '/'));
+    const all = await listProducts({ publishedOnly: true });
+    const [first] = all;
+    send(res, first && seo(req, first, '/'), first && await bootHead(first, all));
   });
 
   // Link kiểu cũ /san-pham/<slug>
@@ -58,8 +92,8 @@ export function mountPages(app, dist) {
     const product = slug === 'admin' || slug === 'xem-truoc' ? null : await findProduct(slug);
     if (!product?.published) return send(res);
     if (product.slug !== slug) return res.redirect(301, `/${product.slug}${query(req)}`);
-    send(res, seo(req, product, `/${product.slug}`));
+    send(res, seo(req, product, `/${product.slug}`), await bootHead(product, await listProducts({ publishedOnly: true })));
   });
 
-  app.use((req, res) => res.sendFile(index));
+  app.use((req, res) => send(res));
 }

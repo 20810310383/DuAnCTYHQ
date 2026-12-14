@@ -59,7 +59,7 @@ const ORDERS = [
   { name: 'Ngô Bảo Ngọc', phone: '0907891xxx', qty: 2, left: 4 },
 ];
 
-const AVATARS = ['avt1.webp', 'avt2.webp', 'avt3.jpg', 'avt4.jpg', 'avt5.jpg', 'avt6.jpg', 'avt7.jpg', 'avt8.jpg', 'avt9.jpg', 'avt10.jpg'].map((f) => `/images/${f}`);
+const AVATARS = Array.from({ length: 10 }, (_, i) => `/images/avt${i + 1}-s.webp`); // bản thu nhỏ 128px
 const rand = (n, not) => {
   let i;
   do i = Math.floor(Math.random() * n); while (n > 1 && i === not);

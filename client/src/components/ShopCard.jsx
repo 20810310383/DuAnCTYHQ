@@ -5,7 +5,7 @@ export default function ShopCard({ contact }) {
   return (
     <section className="block shop-wrap">
       <div className="shop-card">
-        <img className="shop-logo" src={contact.shopLogo || '/images/kalamita-logo.png'} alt={name} loading="lazy" />
+        <img className="shop-logo" src={contact.shopLogo || '/images/kalamita-logo.png'} alt={name} loading="lazy" decoding="async" />
         <div className="shop-info">
           <b>{name}</b>
           <span className="shop-online"><i aria-hidden="true" />Online</span>

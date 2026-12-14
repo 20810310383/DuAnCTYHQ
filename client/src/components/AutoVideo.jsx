@@ -3,7 +3,7 @@ import { mediaType, youtubeId } from '../../../shared/media.js';
 
 // Video hiển thị riêng, không nằm trong slider: tự phát (tắt tiếng, lặp lại), không có
 // thanh điều khiển và không có toàn màn hình. Khách chỉ bấm loa để bật/tắt tiếng.
-import { inlineAttrs, noAutoplay, poster } from './inApp.js';
+import { inlineAttrs, noAutoplay, poster, posterImage } from './inApp.js';
 
 function Clip({ src, alt }) {
   const ref = useRef(null);
@@ -29,7 +29,8 @@ function Clip({ src, alt }) {
 
   return (
     <div className="avideo">
-      <video ref={ref} src={poster(src)} muted loop {...inlineAttrs} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} disablePictureInPicture disableRemotePlayback preload="metadata" aria-label={alt || 'Video sản phẩm'} />
+      <video ref={ref} src={poster(src)}
+      poster={posterImage(src)} muted loop {...inlineAttrs} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} disablePictureInPicture disableRemotePlayback preload="none" aria-label={alt || 'Video sản phẩm'} />
       {noAutoplay && (
         <button type="button" className={`tap-play${playing ? ' on' : ''}`} aria-label="Phát / dừng video"
           onClick={() => { const el = ref.current; if (el.paused) el.play().catch(() => {}); else el.pause(); }} />

@@ -17,7 +17,7 @@ const CACHE = 'public, max-age=31536000, immutable';
 const run = promisify(execFile);
 
 // Đọc biến môi trường lúc dùng, vì .env được nạp sau khi import
-const uploadDir = (kind) => path.join(
+export const uploadDir = (kind) => path.join(
   process.env.UPLOAD_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), '../../uploads'),
   kind,
 );
@@ -61,19 +61,19 @@ export async function saveImage(buffer) {
   return id;
 }
 
-// Nén về H.264 tối đa 1280px bằng ffmpeg cài trên máy chủ. libx264 nén tốt nhất, bản ffmpeg không có thì dùng libopenh264.
-async function compressVideo(input, output) {
+// Nén về H.264 720p (cạnh ngắn tối đa 720px) bằng ffmpeg cài trên máy chủ. libx264 nén tốt nhất, bản ffmpeg không có thì dùng libopenh264.
+export async function compressVideo(input, output) {
   const ffmpeg = process.env.FFMPEG_PATH || 'ffmpeg';
-  const encoders = [['libx264', '-crf', '23', '-preset', 'medium'], ['libopenh264', '-b:v', '2500k']];
+  const encoders = [['libx264', '-crf', '26', '-preset', 'medium', '-maxrate', '1800k', '-bufsize', '3600k'], ['libopenh264', '-b:v', '1500k']];
   let failure;
   for (const [codec, ...options] of encoders) {
     try {
       await run(ffmpeg, [
         '-y', '-v', 'error', '-i', input,
         '-map', '0:v:0', '-map', '0:a:0?',
-        '-vf', "scale='min(1280,iw)':'min(1280,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
+        '-vf', "scale=w='if(gt(iw,ih),-2,trunc(min(720,iw)/2)*2)':h='if(gt(iw,ih),trunc(min(720,ih)/2)*2,-2)'",
         '-c:v', codec, ...options, '-pix_fmt', 'yuv420p',
-        '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', output,
+        '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', output,
       ], { timeout: 5 * 60 * 1000, windowsHide: true });
       return;
     } catch (error) {

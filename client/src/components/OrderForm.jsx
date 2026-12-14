@@ -4,6 +4,7 @@ import { getTracking } from '../tracking.js';
 import { coverImage } from '../../../shared/media.js';
 import OrderSuccess from './OrderSuccess.jsx';
 import { Heading } from './Sections.jsx';
+import { pic } from './pic.js';
 
 // Đặt true để hiện lại phần chọn tỉnh/thành, quận/huyện, phường/xã (và bắt buộc nhập)
 const SHOW_AREA = false;
@@ -24,6 +25,7 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
   const [areas, setAreas] = useState(null); // { tỉnh: { huyện: [xã] } }
 
   useEffect(() => {
+    if (!SHOW_AREA) return;
     fetch('/dia-gioi.json')
       .then((res) => res.json())
       .then(setAreas)
@@ -160,7 +162,7 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
       <Heading heading={product.orderHeading} />
       {/* Chỉ hiện trên máy tính: xem trước màu đang chọn cạnh form */}
       <aside className="preview">
-        {previewImage && <img src={previewImage} alt={product.name} loading="lazy" />}
+        {previewImage && <img {...pic(previewImage)} alt={product.name} loading="lazy" />}
         <b>{product.name}{selectedColor && ` · ${selectedColor.name}`}</b>
         <ul>
           {product.orderPoints?.map((p, i) => <li key={i}>✔ {p.text}</li>)}
@@ -205,7 +207,7 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
           )}
 
           <label htmlFor={p + 'address'}>Địa chỉ nhận hàng (chưa sáp nhập) <b className="req">*</b></label>
-          <input {...field('address')} placeholder="Số nhà, đường, thôn/xóm" autoComplete="street-address" maxLength={300} />
+          <input {...field('address')} placeholder="Số nhà, đường, thôn/xóm" autoComplete="street-address" maxLength={300} required />
           {error('address')}
 
           {product.colors.length > 0 && (
@@ -214,7 +216,7 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
             <div className="colors">
               {product.colors.map((c) => (
                 <button type="button" key={c.id} className={`chip${c.id === color ? ' on' : ''}`} aria-pressed={c.id === color} onClick={() => setColor(c.id)}>
-                  <img src={c.image} alt="" loading="lazy" />
+                  <img {...pic(c.image, '46px')} alt="" loading="lazy" />
                   <span><i style={{ background: c.hex }} />{c.name}</span>
                 </button>
               ))}
@@ -262,7 +264,7 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
               {offers.map((a) => (
                 <label key={a.id} className={`addon${picked.includes(a.id) ? ' on' : ''}`}>
                   <input type="checkbox" checked={picked.includes(a.id)} onChange={() => toggleAddon(a.id)} />
-                  {a.image && <img src={a.image} alt="" loading="lazy" />}
+                  {a.image && <img {...pic(a.image, '40px')} alt="" loading="lazy" />}
                   <span>{a.label}</span>
                 </label>
               ))}

@@ -7,3 +7,5 @@ export const inlineAttrs = { playsInline: true, 'webkit-playsinline': 'true', 'x
 
 // Không tự phát thì tải sẵn khung hình đầu để làm ảnh chờ
 export const poster = (src) => (noAutoplay ? `${src}#t=0.1` : src);
+// Ảnh bìa (khung hình đầu) do máy chủ tạo, chỉ cho video đã tải lên
+export const posterImage = (src) => (/^\/api\/videos\/[a-f0-9]{24}$/.test(src) ? `${src}/poster` : undefined);

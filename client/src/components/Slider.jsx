@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Media from './Media.jsx';
 import Lightbox from './Lightbox.jsx';
-import { mediaType } from '../../../shared/media.js';
+import { heroSizes, mediaType } from '../../../shared/media.js';
+import { pic, sizeOf } from './pic.js';
 
 // Điện thoại: vuốt dọc dùng cuộn gốc của trình duyệt (có quán tính, tự khớp vào từng ảnh) nên mượt, không giật;
 // hết ảnh đầu / cuối thì vuốt tiếp sẽ cuộn trang. Vuốt ngang cũng chuyển ảnh. Máy dùng chuột bấm chấm bên phải.
@@ -101,7 +102,7 @@ export default function Slider({ slides }) {
               onClick={mediaType(s.src) === 'image' ? () => enlarge(s) : undefined}
             >
               {/* Tải sẵn ảnh liền kề để vuốt tới không bị trắng */}
-              <Media src={s.src} alt={s.title} className={s.fit} autoPlay onEnded={slides.length > 1 ? () => i === index && go(index + 1) : undefined} eager={i < 2 || Math.abs(i - index) <= 1} />
+              <Media src={s.src} alt={s.title} className={s.fit} autoPlay onEnded={slides.length > 1 ? () => i === index && go(index + 1) : undefined} eager={i === 0 || Math.abs(i - index) <= 1} priority={i === 0 ? 'high' : 'low'} sizes={heroSizes(s.fit, sizeOf(s.src))} />
               {mediaType(s.src) === 'image' && (s.title || s.text) && (
                 <figcaption>
                   <b>{s.title}</b>
@@ -123,7 +124,7 @@ export default function Slider({ slides }) {
               aria-current={i === index}
               onClick={() => go(i)}
             >
-              {mediaType(s.src) === 'image' ? <img src={s.src} alt="" loading="lazy" draggable="false" /> : <span>▶</span>}
+              {mediaType(s.src) === 'image' ? <img {...pic(s.src, '64px')} alt="" loading="lazy" draggable="false" /> : <span>▶</span>}
             </button>
           ))}
         </div>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Heading } from './Sections.jsx';
 import Lightbox from './Lightbox.jsx';
 import { scrollToOrder } from '../utils.js';
+import { pic } from './pic.js';
 
 const Yes = () => (
   <i className="cmp-mark yes" aria-label="Ưu điểm" role="img">
@@ -17,7 +18,7 @@ const No = () => (
 // Ảnh minh họa trong bảng, chạm để xem lớn
 const Shot = ({ src, alt, onOpen }) => (
   <button type="button" className="cmp-shot" aria-label={`Xem lớn: ${alt}`} onClick={() => onOpen(src)}>
-    <img src={src} alt={alt} loading="lazy" decoding="async" />
+    <img {...pic(src, '(min-width: 960px) 280px, 50vw')} alt={alt} loading="lazy" />
   </button>
 );
 

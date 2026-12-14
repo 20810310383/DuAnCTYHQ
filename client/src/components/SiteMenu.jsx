@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { linkTo, productPath } from '../router.js';
 import { money } from '../utils.js';
+import { pic } from './pic.js';
 
 // Cuộn tới mục: ngăn kéo đang khoá cuộn trang và ảnh tải muộn làm lệch vị trí,
 // nên cuộn xong thì kiểm tra lại và chỉnh cho đúng ngay lần bấm đầu
@@ -94,7 +95,7 @@ export default function SiteMenu({ product, products, onOrder }) {
           if (!on) window.scrollTo(0, 0);
         }}
       >
-        {p.image && <img src={p.image} alt="" loading="lazy" />}
+        {p.image && <img {...pic(p.image, '64px')} alt="" loading="lazy" />}
         <span>
           <b>{p.name}</b>
           <small>

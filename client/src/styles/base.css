@@ -23,7 +23,7 @@ body {
 /* Mặc định là mobile (một cột), giao diện máy tính ở cuối file */
 .app { max-width: var(--width); margin: 0 auto; min-height: 100vh; background: var(--cream); box-shadow: 0 0 60px rgba(0, 0, 0, 0.6); }
 
-img { display: block; max-width: 100%; }
+img { display: block; max-width: 100%; height: auto; }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; }
 

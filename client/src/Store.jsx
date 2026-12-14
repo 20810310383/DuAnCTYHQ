@@ -1,8 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Loading from './components/Loading.jsx';
 import { defaultProduct } from '../../shared/product.js';
 import ProductPage from './ProductPage.jsx';
 import { navigate, productPath } from './router.js';
+import { registerSizes } from './components/pic.js';
+
+// Dữ liệu server nhúng sẵn trong trang: hiện được ngay, không phải chờ gọi API
+const boot = (() => {
+  try {
+    const data = JSON.parse(document.getElementById('product-data').textContent);
+    registerSizes(data.product.imageSizes);
+    return data;
+  } catch {
+    return null; // chạy dev (vite) không có dữ liệu nhúng
+  }
+})();
 
 const getJson = async (url) => {
   const res = await fetch(url);
@@ -14,10 +26,12 @@ export default function Store({ path }) {
   // "/<slug>"; vẫn nhận link cũ dạng "/san-pham/<slug>"
   const wanted = path.match(/^\/(?:san-pham\/)?([^/]+)\/?$/)?.[1] ?? '';
   const legacy = path.startsWith('/san-pham/');
-  const [list, setList] = useState(null); // các SKU đang hiển thị
-  const [loaded, setLoaded] = useState(null); // { slug, product }
+  const [list, setList] = useState(boot?.products ?? null); // các SKU đang hiển thị
+  const [loaded, setLoaded] = useState(boot && { slug: boot.slug, product: boot.product }); // { slug, product }
+  const fresh = useRef(boot?.slug); // dữ liệu nhúng chỉ dùng cho lần mở đầu
 
   useEffect(() => {
+    if (boot) return;
     getJson('/api/products').then(setList).catch(() => setList([]));
   }, []);
 
@@ -25,10 +39,13 @@ export default function Store({ path }) {
 
   useEffect(() => {
     if (!slug) return undefined;
+    if (fresh.current === slug) return undefined;
+    fresh.current = null;
     let stale = false;
     getJson(`/api/products/${slug}`)
       .then((product) => {
         if (stale) return;
+        registerSizes(product.imageSizes);
         // link cũ (sản phẩm đã đổi tên) thì đổi thanh địa chỉ sang đường dẫn mới
         const moved = wanted && (legacy || product.slug !== wanted);
         setLoaded({ slug: moved ? product.slug : slug, product });

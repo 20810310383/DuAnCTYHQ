@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { sized } from '../../../shared/media.js';
 
 // Xem ảnh toàn màn hình: ‹ ›, phím mũi tên hoặc vuốt để chuyển; chạm vào ảnh để phóng to đúng chỗ đó.
 // images: [{ src, alt }]; index = null là đang đóng.
@@ -64,7 +65,7 @@ export default function Lightbox({ images, index, onIndex, onClose }) {
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
           >
-            <img key={images[index].src} src={images[index].src} alt={images[index].alt || ''} onClick={toggle} draggable="false" />
+            <img key={images[index].src} src={sized(images[index].src, 1080)} alt={images[index].alt || ''} onClick={toggle} draggable="false" />
           </div>
           <button type="button" className="lb-close" aria-label="Đóng" onClick={close}>×</button>
           {many && (

@@ -3,6 +3,7 @@ import AutoVideo from './AutoVideo.jsx';
 import { Photo } from './Media.jsx';
 import { Heading } from './Sections.jsx';
 import { money } from '../utils.js';
+import { pic } from './pic.js';
 
 const Visual = ({ src, alt }) =>
   mediaType(src) === 'image' ? <Photo src={src} alt={alt} /> : <div className="avideos"><AutoVideo src={src} alt={alt} /></div>;
@@ -47,7 +48,7 @@ export default function Offers({ product }) {
           <div className="offers-addon-list">
             {addons.map((a) => (
               <button key={a.id} type="button" className="offers-addon" onClick={goAddons}>
-                {a.image && <img src={a.image} alt="" loading="lazy" decoding="async" />}
+                {a.image && <img {...pic(a.image, '76px')} alt="" loading="lazy" />}
                 <span className="oa-name">{a.label}</span>
                 <span className="oa-price">+{money(a.price)}</span>
                 <span className="oa-go">Chọn mua kèm</span>

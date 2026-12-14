@@ -1,5 +1,6 @@
 import { linkTo, productPath } from '../router.js';
 import { money } from '../utils.js';
+import { pic } from './pic.js';
 
 // Dải chọn nhanh SKU ở đầu trang, chỉ hiện khi có từ 2 sản phẩm
 export function ProductStrip({ products, current }) {
@@ -8,7 +9,7 @@ export function ProductStrip({ products, current }) {
     <nav className="strip" aria-label="Chọn sản phẩm">
       {products.map((p) => (
         <a key={p.slug} {...linkTo(productPath(p.slug))} className={p.slug === current ? 'on' : ''} aria-current={p.slug === current ? 'page' : undefined}>
-          {p.image && <img src={p.image} alt="" />}
+          {p.image && <img {...pic(p.image, '46px')} alt="" loading="lazy" />}
           <span>
             <b>{p.name}</b>
             <small>{money(p.price)}</small>
@@ -34,7 +35,7 @@ export function OtherProducts({ products, current }) {
           <a key={p.slug} {...linkTo(productPath(p.slug))} className={`card product-card${p.slug === current ? ' current' : ''}`} aria-current={p.slug === current ? 'page' : undefined}>
             {p.slug === current && <em className="pc-now">Đang xem</em>}
             {p.originalPrice > p.price && <em className="pc-off">-{Math.round((1 - p.price / p.originalPrice) * 100)}%</em>}
-            {p.image && <img src={p.image} alt={p.name} loading="lazy" />}
+            {p.image && <img {...pic(p.image, '(min-width: 960px) 240px, 50vw')} alt={p.name} loading="lazy" />}
             <b>{p.name}</b>
             <span className="product-price">
               <strong>{money(p.price)}</strong>

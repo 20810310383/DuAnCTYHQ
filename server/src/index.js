@@ -1,6 +1,7 @@
 import express from 'express';
 import mongoose from 'mongoose';
 import helmet from 'helmet';
+import compression from 'compression';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
 import fs from 'node:fs';
@@ -10,6 +11,7 @@ import { defaultProduct } from '../../shared/product.js';
 import { Order } from './models.js';
 import { dbReady, findProduct, listProducts, seedProducts, summary } from './products.js';
 import { serveImage, serveVideo } from './media.js';
+import { publicProduct, resizeImage, servePoster } from './variants.js';
 import { buildOrder } from './order.js';
 import { sheetEnabled, syncOrder } from './sheet.js';
 import { sandboxEnabled, syncSandbox } from './sandbox.js';
@@ -59,6 +61,8 @@ app.use(helmet({
   },
   referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
 }));
+// Nén JS/CSS/JSON (ảnh, video đã nén sẵn thì thư viện tự bỏ qua)
+app.use(compression());
 // Gắn trước express.json bên dưới: trang quản trị cần giới hạn dung lượng riêng
 app.use('/api/admin', createAdminRouter());
 app.use(express.json({ limit: '10kb' }));
@@ -70,12 +74,12 @@ app.get('/api/products', async (req, res) => res.json((await listProducts({ publ
 app.get('/api/products/:slug', async (req, res) => {
   const product = await findProduct(req.params.slug);
   if (!product?.published) return res.status(404).json({ message: 'Không tìm thấy sản phẩm' });
-  const { sandboxUrl, ...publicProduct } = product; // link Sandbox là bí mật, không lộ ra ngoài
-  res.json(publicProduct);
+  res.json(await publicProduct(product)); // bỏ link Sandbox (bí mật), kèm kích thước ảnh
 });
 
 // Ảnh, video tải lên từ trang quản trị
-app.get('/api/images/:id', serveImage);
+app.get('/api/images/:id', resizeImage, serveImage);
+app.get('/api/videos/:id/poster', servePoster);
 app.get('/api/videos/:id', serveVideo);
 
 const orderLimiter = rateLimit({

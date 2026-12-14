@@ -3,6 +3,7 @@ import Media from './Media.jsx';
 import Lightbox from './Lightbox.jsx';
 import { mediaType } from '../../../shared/media.js';
 import { Heading } from './Sections.jsx';
+import { pic } from './pic.js';
 
 // Khối đánh giá: điểm tổng, phân bố sao, danh sách phân trang.
 // Chỉ hiện đúng dữ liệu shop nhập ở /admin; phân bố sao đếm từ các nhận xét đang đăng.
@@ -45,7 +46,7 @@ function ReviewItem({ review, onZoom }) {
   return (
     <li className="rv-item">
       <span className="rv-avatar" aria-hidden="true">
-        {review.avatar ? <img src={review.avatar} alt="" loading="lazy" /> : name ? initial(name) : <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.600-6 8-6s8 2 8 6" /></svg>}
+        {review.avatar ? <img {...pic(review.avatar, '48px')} alt="" loading="lazy" /> : name ? initial(name) : <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.600-6 8-6s8 2 8 6" /></svg>}
       </span>
       <div className="rv-body">
         <b>{name || 'Khách hàng đã mua'}</b>
@@ -57,7 +58,7 @@ function ReviewItem({ review, onZoom }) {
             {visible.map((src) =>
               photos.includes(src) ? (
                 <button type="button" key={src} onClick={() => onZoom(photos, photos.indexOf(src))} aria-label="Phóng to ảnh">
-                  <img src={src} alt={`Ảnh kèm nhận xét ${photos.indexOf(src) + 1}`} loading="lazy" />
+                  <img {...pic(src, '(min-width: 960px) 140px, 25vw')} alt={`Ảnh kèm nhận xét ${photos.indexOf(src) + 1}`} loading="lazy" />
                 </button>
               ) : (
                 <Media key={src} src={src} alt="Video kèm nhận xét" autoPlay />
@@ -65,7 +66,7 @@ function ReviewItem({ review, onZoom }) {
             )}
             {hidden.length > 0 && (
               <button type="button" className="rv-more" onClick={() => setAll(true)} aria-label={`Xem thêm ${hidden.length} ảnh / video`}>
-                {photos.includes(hidden[0]) && <img src={hidden[0]} alt="" loading="lazy" />}
+                {photos.includes(hidden[0]) && <img {...pic(hidden[0], '(min-width: 960px) 140px, 25vw')} alt="" loading="lazy" />}
                 <span>+{hidden.length}</span>
               </button>
             )}
@@ -152,10 +153,10 @@ export default function Reviews({ product }) {
       {reviewImages.length > 0 && (
           /* Bấm vào ảnh nào thì phóng to ảnh đó */
           <div className="gallery" onClick={(e) => e.target.tagName === 'IMG' && open(customerPhotos, Math.max(0, customerPhotos.indexOf(e.target.getAttribute('src'))))}>
-            {visible.map((r, i) => <Media key={i} src={r.src} alt={`Ảnh khách hàng gửi ${i + 1}`} />)}
+            {visible.map((r, i) => <Media key={i} src={r.src} alt={`Ảnh khách hàng gửi ${i + 1}`} sizes="(min-width: 960px) 200px, 34vw" />)}
             {hidden.length > 0 && (
               <button type="button" className="gallery-more" onClick={showMore} aria-label={`Xem thêm ${hidden.length} ảnh`}>
-                {mediaType(hidden[0].src) === 'image' && <img src={hidden[0].src} alt="" loading="lazy" />}
+                {mediaType(hidden[0].src) === 'image' && <img {...pic(hidden[0].src, '(min-width: 960px) 200px, 34vw')} alt="" loading="lazy" />}
                 <span>+{hidden.length}</span>
               </button>
             )}

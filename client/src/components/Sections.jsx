@@ -5,6 +5,7 @@ import Lightbox from './Lightbox.jsx';
 import { Photo } from './Media.jsx';
 import PhotoCarousel from './PhotoCarousel.jsx';
 import { money, scrollToOrder, telHref } from '../utils.js';
+import { pic } from './pic.js';
 
 // Mọi nội dung lấy từ dữ liệu sản phẩm (sửa ở /admin); mục nào để trống thì không hiện.
 export function Heading({ heading }) {
@@ -34,7 +35,7 @@ function TrustItem({ icon, image, title, text }) {
     >
       {image ? (
         // Có ảnh thì chỉ hiện ảnh; tiêu đề dùng làm mô tả ảnh
-        <img src={image} alt={title || text || ''} draggable="false" onLoad={(e) => setRatio(e.target.naturalWidth / e.target.naturalHeight || 2)} />
+        <img {...pic(image)} loading="lazy" alt={title || text || ''} draggable="false" onLoad={(e) => setRatio(e.target.naturalWidth / e.target.naturalHeight || 2)} />
       ) : (
         <div className="trust-text">
           <i aria-hidden="true">{icon}</i>
@@ -102,7 +103,7 @@ export function Features({ product }) {
         {product.features.map(({ icon, image, title, text }, i) => (
           <article key={i} className="feature">
             <div className="feature-media">
-              {image ? <img src={image} alt={title || ''} loading="lazy" /> : <i aria-hidden="true">{icon}</i>}
+              {image ? <img {...pic(image, '80px')} alt={title || ''} loading="lazy" /> : <i aria-hidden="true">{icon}</i>}
             </div>
             <div className="feature-body">
               <h3>{title}</h3>
@@ -210,7 +211,7 @@ export function WarrantyCard({ product }) {
     <section className="block warranty-card" id="the-bao-hanh">
       <Heading heading={{ kicker: 'CAM KẾT TỪ SHOP', title: 'THẺ BẢO HÀNH' }} />
       <button type="button" className="wc-frame" aria-label="Xem lớn thẻ bảo hành" onClick={() => setIndex(0)}>
-        <img src={src} alt={alt} loading="lazy" />
+        <img {...pic(src, '(min-width: 960px) 280px, 50vw')} alt={alt} loading="lazy" />
       </button>
       <p className="wc-hint">Chạm vào thẻ để xem lớn</p>
       <Lightbox images={[{ src, alt }]} index={index} onIndex={setIndex} onClose={() => setIndex(null)} />
