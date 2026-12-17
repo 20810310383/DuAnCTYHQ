@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { mediaType } from '../../../shared/media.js';
 import AutoVideo from './AutoVideo.jsx';
 import { Photo } from './Media.jsx';
@@ -14,7 +14,45 @@ function goAddons() {
   el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
-// Slider ngang: vuốt/cuộn có snap, nút trước-sau và chấm trang
+// Giây còn lại: tới giờ kết thúc đã đặt, không đặt (hoặc đã qua) thì tới nửa đêm hôm nay
+function secondsLeft(end) {
+  const now = Date.now();
+  let t = end ? new Date(end).getTime() : NaN;
+  if (!(t > now)) { const d = new Date(); d.setHours(24, 0, 0, 0); t = d.getTime(); }
+  return Math.max(0, Math.floor((t - now) / 1000));
+}
+
+// Khung FLASH SALE kiểu Shopee: nhãn + đếm ngược, giá, đã bán, tên sản phẩm
+function FlashBar({ product }) {
+  const [left, setLeft] = useState(() => secondsLeft(product.flashEnd));
+  useEffect(() => {
+    const id = setInterval(() => setLeft(secondsLeft(product.flashEnd)), 1000);
+    return () => clearInterval(id);
+  }, [product.flashEnd]);
+  const two = (n) => String(n).padStart(2, '0');
+  const parts = [Math.floor(left / 3600), Math.floor((left % 3600) / 60), left % 60];
+  return (
+    <div className="flash-bar">
+      <div className="flash-head">
+        <b className="flash-label">⚡ {product.flashLabel || 'FLASH SALE'}</b>
+        <span className="flash-timer">
+          <small>KẾT THÚC TRONG</small>
+          {parts.map((p, i) => <i key={i}>{two(p)}</i>)}
+        </span>
+      </div>
+      <div className="flash-body">
+        <div className="flash-price">
+          {product.flashPrice > 0 && <strong>{money(product.flashPrice)}</strong>}
+          {product.flashOldPrice > 0 && <s>{money(product.flashOldPrice)}</s>}
+          {product.flashSold && <span className="flash-sold">Đã bán {product.flashSold}</span>}
+        </div>
+        {product.flashTitle && <p className="flash-title">{product.flashTitle}</p>}
+      </div>
+    </div>
+  );
+}
+
+// Slider ngang: vuốt/cuộn có snap, nút trước-sau
 function OfferSlider({ items, name, variant = '' }) {
   const ref = useRef(null);
   const [cur, setCur] = useState(0);
@@ -56,11 +94,6 @@ function OfferSlider({ items, name, variant = '' }) {
         <>
           <button type="button" className="offer-nav prev" aria-label="Trước" disabled={cur === 0} onClick={() => go(cur - 1)}>‹</button>
           <button type="button" className="offer-nav next" aria-label="Sau" disabled={cur === items.length - 1} onClick={() => go(cur + 1)}>›</button>
-          <div className="offer-dots">
-            {items.map((_, i) => (
-              <button key={i} type="button" aria-label={`Mục ${i + 1}`} className={i === cur ? 'on' : ''} onClick={() => go(i)} />
-            ))}
-          </div>
         </>
       )}
     </div>
@@ -76,7 +109,8 @@ export default function Offers({ product }) {
   const videos = items.filter(isVideo);
   const addons = product.offerAddons === false ? [] : (product.addons ?? []).filter((a) => a.enabled);
   const { offerHeading: heading, offerLead: lead, offerBanner: banner } = product;
-  if (!items.length && !addons.length && !banner && !lead && !heading?.title && !heading?.kicker) return null;
+  const flash = product.flashShow === true;
+  if (!flash && !items.length && !addons.length && !banner && !lead && !heading?.title && !heading?.kicker) return null;
 
   return (
     <section className="block offers">
@@ -85,6 +119,7 @@ export default function Offers({ product }) {
       {banner && <div className="offers-banner"><Visual src={banner} alt={heading?.title || product.name} /></div>}
 
       {slides.length > 0 && <OfferSlider items={slides} name={product.name} />}
+      {flash && <FlashBar product={product} />}
       {videos.length > 0 && (
         <div className="offers-videos">
           <h3>Video thực tế sản phẩm</h3>

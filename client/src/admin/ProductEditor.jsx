@@ -267,6 +267,13 @@ export default function ProductEditor({ slug, go }) {
         <Check label="Hiển thị section này trên web (bỏ tick để ẩn, nội dung vẫn được giữ)" {...bind('offerShow')} />
         {heading('offerHeading')}
         <Text label="Lời giới thiệu ngắn (không bắt buộc)" area rows={3} {...bind('offerLead')} maxLength={300} />
+        <Check label="Hiện khung FLASH SALE dưới slider ảnh" {...bind('flashShow')} />
+        <Text label="Nhãn khung (vd FLASH SALE)" {...bind('flashLabel')} maxLength={30} />
+        <Text label="Tên hiển thị sản phẩm" area rows={2} {...bind('flashTitle')} maxLength={200} />
+        <Num label="Giá flash sale (đ)" {...bind('flashPrice')} />
+        <Num label="Giá cũ gạch ngang (đ)" {...bind('flashOldPrice')} />
+        <Text label="Đã bán (vd 89k+)" {...bind('flashSold')} maxLength={30} />
+        <Text label="Kết thúc lúc (YYYY-MM-DDTHH:MM, để trống = đếm ngược tới nửa đêm mỗi ngày)" {...bind('flashEnd')} maxLength={16} />
         <MediaInput label="Banner quảng cáo (ảnh hoặc video, không bắt buộc)" {...bind('offerBanner')} />
         <List title="Các ưu đãi / quảng cáo (nhãn, tiêu đề, nội dung, ảnh hoặc video)" {...list('offerItems')} bulk="src" max={12} blank={{ tag: '', title: '', text: '', src: '' }} addLabel="Thêm ưu đãi">
           {(o, change) => (

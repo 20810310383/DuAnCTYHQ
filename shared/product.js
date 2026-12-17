@@ -59,6 +59,13 @@ export const defaultProduct = {
   offerHeading: { kicker: '', title: '' },
   offerLead: '',
   offerBanner: '',
+  flashShow: false,
+  flashLabel: 'FLASH SALE',
+  flashTitle: '',
+  flashPrice: 0,
+  flashOldPrice: 0,
+  flashSold: '',
+  flashEnd: '',
   offerItems: [],
   offerAddons: true,
   // So sánh với hàng giả da / hàng nhái giá rẻ (sửa ở /admin; xóa hết dòng thì mục này ẩn)

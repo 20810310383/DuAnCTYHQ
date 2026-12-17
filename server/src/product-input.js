@@ -166,6 +166,13 @@ export function sanitizeProduct(input = {}) {
     offerHeading: heading(input.offerHeading),
     offerLead: text(input.offerLead, 300),
     offerBanner: media(input.offerBanner),
+    flashShow: input.flashShow === true,
+    flashLabel: text(input.flashLabel, 30),
+    flashTitle: text(input.flashTitle, 200),
+    flashPrice: int(input.flashPrice) ?? 0,
+    flashOldPrice: int(input.flashOldPrice) ?? 0,
+    flashSold: text(input.flashSold, 30),
+    flashEnd: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(input.flashEnd ?? '') ? input.flashEnd.slice(0, 16) : '',
     offerItems: list(input.offerItems, (o) => {
       const row = { title: text(o.title, 120), text: text(o.text, 600), src: media(o.src), tag: text(o.tag, 30) };
       return row.title || row.text || row.src ? row : null;
