@@ -123,3 +123,13 @@
 @media (min-width: 1000px) {
   .offer-slider.vid .offer-track .offer-card { flex-basis: calc(25% - 11px); }
 }
+
+/* Bỏ khung viền tối quanh ảnh, cố định kích thước từng ảnh/video */
+.offer-track .offer-card { box-shadow: 0 6px 18px rgba(90, 50, 20, .12); border-radius: 18px; background: #fff; overflow: hidden; }
+.offer-track .offer-media { background: none; padding: 0; }
+.offer-track .offer-media img { width: 100%; height: auto; max-height: none; aspect-ratio: 4 / 5; object-fit: cover; }
+.offer-track .offer-body:empty, .offer-track .offer-body:not(:has(*)) { display: none; }
+.offer-slider.vid .offer-media { padding: 0; }
+.offer-slider.vid .offer-media .avideos, .offer-slider.vid .offer-media .avideos:not(.wide) { display: block; margin: 0; overflow: hidden; }
+.offer-slider.vid .offer-media .avideos:not(.wide) .avideo { width: 100%; border-radius: 0; box-shadow: none; aspect-ratio: 9 / 16; }
+.offer-slider.vid .offer-media video { width: 100%; height: 100%; aspect-ratio: 9 / 16; object-fit: cover; display: block; }
