@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import { mediaType } from '../../../shared/media.js';
 import AutoVideo from './AutoVideo.jsx';
 import { Photo } from './Media.jsx';
@@ -13,10 +14,66 @@ function goAddons() {
   el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
+// Slider ngang: vuốt/cuộn có snap, nút trước-sau và chấm trang
+function OfferSlider({ items, name, variant = '' }) {
+  const ref = useRef(null);
+  const [cur, setCur] = useState(0);
+  const many = items.length > 1;
+
+  const go = (i) => {
+    const el = ref.current;
+    const card = el?.children[Math.max(0, Math.min(items.length - 1, i))];
+    if (card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft - (el.clientWidth - card.clientWidth) / 2, behavior: 'smooth' });
+  };
+
+  const onScroll = () => {
+    const el = ref.current;
+    if (!el) return;
+    const mid = el.scrollLeft + el.clientWidth / 2;
+    let best = 0, dist = Infinity;
+    [...el.children].forEach((c, i) => {
+      const d = Math.abs(c.offsetLeft - el.offsetLeft + c.clientWidth / 2 - mid);
+      if (d < dist) { dist = d; best = i; }
+    });
+    setCur(best);
+  };
+
+  return (
+    <div className={`offer-slider ${variant}`}>
+      <div className="offer-track" ref={ref} onScroll={onScroll}>
+        {items.map((o, i) => (
+          <article key={i} className="offer-card">
+            {o.src && <div className="offer-media"><Visual src={o.src} alt={o.title || name} /></div>}
+            <div className="offer-body">
+              {o.tag && <span className="offer-tag">{o.tag}</span>}
+              {o.title && <h3>{o.title}</h3>}
+              {o.text && <p>{o.text}</p>}
+            </div>
+          </article>
+        ))}
+      </div>
+      {many && (
+        <>
+          <button type="button" className="offer-nav prev" aria-label="Trước" disabled={cur === 0} onClick={() => go(cur - 1)}>‹</button>
+          <button type="button" className="offer-nav next" aria-label="Sau" disabled={cur === items.length - 1} onClick={() => go(cur + 1)}>›</button>
+          <div className="offer-dots">
+            {items.map((_, i) => (
+              <button key={i} type="button" aria-label={`Mục ${i + 1}`} className={i === cur ? 'on' : ''} onClick={() => go(i)} />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 // Khu quảng cáo / ưu đãi: banner, các thẻ khuyến mãi (ảnh hoặc video) và sản phẩm mua kèm
 export default function Offers({ product }) {
   if (product.offerShow === false) return null;
   const items = product.offerItems ?? [];
+  const isVideo = (o) => o.src && mediaType(o.src) !== 'image';
+  const slides = items.filter((o) => !isVideo(o));
+  const videos = items.filter(isVideo);
   const addons = product.offerAddons === false ? [] : (product.addons ?? []).filter((a) => a.enabled);
   const { offerHeading: heading, offerLead: lead, offerBanner: banner } = product;
   if (!items.length && !addons.length && !banner && !lead && !heading?.title && !heading?.kicker) return null;
@@ -27,18 +84,11 @@ export default function Offers({ product }) {
       {lead && <p className="offers-lead">{lead}</p>}
       {banner && <div className="offers-banner"><Visual src={banner} alt={heading?.title || product.name} /></div>}
 
-      {items.length > 0 && (
-        <div className="offers-grid">
-          {items.map((o, i) => (
-            <article key={i} className="offer-card">
-              {o.src && <div className="offer-media"><Visual src={o.src} alt={o.title || product.name} /></div>}
-              <div className="offer-body">
-                {o.tag && <span className="offer-tag">{o.tag}</span>}
-                {o.title && <h3>{o.title}</h3>}
-                {o.text && <p>{o.text}</p>}
-              </div>
-            </article>
-          ))}
+      {slides.length > 0 && <OfferSlider items={slides} name={product.name} />}
+      {videos.length > 0 && (
+        <div className="offers-videos">
+          <h3>Video thực tế sản phẩm</h3>
+          <OfferSlider items={videos} name={product.name} variant="vid" />
         </div>
       )}
 
@@ -48,9 +98,16 @@ export default function Offers({ product }) {
           <div className="offers-addon-list">
             {addons.map((a) => (
               <button key={a.id} type="button" className="offers-addon" onClick={goAddons}>
-                {a.image && <img {...pic(a.image, '76px')} alt="" loading="lazy" />}
-                <span className="oa-name">{a.label}</span>
-                <span className="oa-price">+{money(a.price)}</span>
+                {a.image && (
+                  <span className="oa-pic">
+                    <img {...pic(a.image, '360px')} alt={a.label} loading="lazy" />
+                    <i className="oa-ribbon">Mua kèm</i>
+                  </span>
+                )}
+                <span className="oa-info">
+                  <span className="oa-name">{a.label}</span>
+                  <span className="oa-price">+{money(a.price)}</span>
+                </span>
                 <span className="oa-go">Chọn mua kèm</span>
               </button>
             ))}
