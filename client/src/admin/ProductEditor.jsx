@@ -17,6 +17,10 @@ const Group = ({ id, tab, children }) => (
   </section>
 );
 
+const OFFER_KEYS = ['offerShow', 'offerHeading', 'offerLead', 'offerBanner', 'offerItems', 'offerAddons', 'flashShow', 'flashLabel', 'flashTitle', 'flashPrice', 'flashOldPrice', 'flashSold', 'flashEnd'];
+const CLIP = 'offerClipboard';
+const readClip = () => { try { return JSON.parse(localStorage.getItem(CLIP)); } catch { return null; } };
+
 export default function ProductEditor({ slug, go }) {
   const [p, setP] = useState(null);
   const [message, setMessage] = useState({});
@@ -51,6 +55,15 @@ export default function ProductEditor({ slug, go }) {
     unsaved.value = true;
     setMessage({});
     setP((old) => ({ ...old, ...changes }));
+  };
+  const clip = readClip();
+  const copyOffers = () => {
+    localStorage.setItem(CLIP, JSON.stringify({ from: p.name || p.slug, data: Object.fromEntries(OFFER_KEYS.map((k) => [k, p[k]])) }));
+    setMessage({});
+  };
+  const pasteOffers = () => {
+    if (!clip || !window.confirm('Dán nội dung mục quảng cáo, ưu đãi từ "' + clip.from + '" vào sản phẩm này? Nội dung hiện có của mục này sẽ bị thay thế.')) return;
+    set(JSON.parse(JSON.stringify(clip.data)));
   };
   const bind = (key) => ({ value: p[key], onChange: (v) => set({ [key]: v }) });
   const sub = (key, field) => ({ value: p[key]?.[field], onChange: (v) => set({ [key]: { ...p[key], [field]: v } }) });
@@ -264,6 +277,10 @@ export default function ProductEditor({ slug, go }) {
       </Group>
 
       <Group id="offers" tab={tab}>
+        <div className="row" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+          <button type="button" className="btn" onClick={copyOffers}>📋 Sao chép toàn bộ mục này</button>
+          <button type="button" className="btn" disabled={!clip} onClick={pasteOffers}>{clip ? 'Dán từ: ' + clip.from : 'Dán (chưa sao chép gì)'}</button>
+        </div>
         <Check label="Hiển thị section này trên web (bỏ tick để ẩn, nội dung vẫn được giữ)" {...bind('offerShow')} />
         {heading('offerHeading')}
         <Text label="Lời giới thiệu ngắn (không bắt buộc)" area rows={3} {...bind('offerLead')} maxLength={300} />
