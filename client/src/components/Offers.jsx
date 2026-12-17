@@ -4,15 +4,9 @@ import AutoVideo from './AutoVideo.jsx';
 import { Photo } from './Media.jsx';
 import { Heading } from './Sections.jsx';
 import { money } from '../utils.js';
-import { pic } from './pic.js';
 
 const Visual = ({ src, alt }) =>
   mediaType(src) === 'image' ? <Photo src={src} alt={alt} /> : <div className="avideos"><AutoVideo src={src} alt={alt} /></div>;
-
-function goAddons() {
-  const el = document.getElementById('addons') ?? document.getElementById('dat-hang');
-  el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
 
 // Giây còn lại: tới giờ kết thúc đã đặt, không đặt (hoặc đã qua) thì tới nửa đêm hôm nay
 function secondsLeft(end) {
@@ -61,18 +55,19 @@ function OfferSlider({ items, name, variant = '' }) {
   const go = (i) => {
     const el = ref.current;
     const card = el?.children[Math.max(0, Math.min(items.length - 1, i))];
-    if (card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft - (el.clientWidth - card.clientWidth) / 2, behavior: 'smooth' });
+    if (card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft - (variant ? 0 : (el.clientWidth - card.clientWidth) / 2), behavior: 'smooth' });
   };
 
   const onScroll = () => {
     const el = ref.current;
     if (!el) return;
-    const mid = el.scrollLeft + el.clientWidth / 2;
+    const mid = variant ? el.scrollLeft + 1 : el.scrollLeft + el.clientWidth / 2;
     let best = 0, dist = Infinity;
     [...el.children].forEach((c, i) => {
-      const d = Math.abs(c.offsetLeft - el.offsetLeft + c.clientWidth / 2 - mid);
+      const d = Math.abs(c.offsetLeft - el.offsetLeft + (variant ? 0 : c.clientWidth / 2) - mid);
       if (d < dist) { dist = d; best = i; }
     });
+    if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 2) best = items.length - 1;
     setCur(best);
   };
 
@@ -107,10 +102,9 @@ export default function Offers({ product }) {
   const isVideo = (o) => o.src && mediaType(o.src) !== 'image';
   const slides = items.filter((o) => !isVideo(o));
   const videos = items.filter(isVideo);
-  const addons = product.offerAddons === false ? [] : (product.addons ?? []).filter((a) => a.enabled);
   const { offerHeading: heading, offerLead: lead, offerBanner: banner } = product;
   const flash = product.flashShow === true;
-  if (!flash && !items.length && !addons.length && !banner && !lead && !heading?.title && !heading?.kicker) return null;
+  if (!flash && !items.length && !banner && !lead && !heading?.title && !heading?.kicker) return null;
 
   return (
     <section className="block offers">
@@ -127,28 +121,6 @@ export default function Offers({ product }) {
         </div>
       )}
 
-      {addons.length > 0 && (
-        <div className="offers-addons">
-          <h3>{product.addonTitle || 'Mua kèm giá ưu đãi'}</h3>
-          <div className="offers-addon-list">
-            {addons.map((a) => (
-              <button key={a.id} type="button" className="offers-addon" onClick={goAddons}>
-                {a.image && (
-                  <span className="oa-pic">
-                    <img {...pic(a.image, '360px')} alt={a.label} loading="lazy" />
-                    <i className="oa-ribbon">Mua kèm</i>
-                  </span>
-                )}
-                <span className="oa-info">
-                  <span className="oa-name">{a.label}</span>
-                  <span className="oa-price">+{money(a.price)}</span>
-                </span>
-                <span className="oa-go">Chọn mua kèm</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </section>
   );
 }
