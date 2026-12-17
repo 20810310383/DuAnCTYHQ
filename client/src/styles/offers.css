@@ -152,5 +152,5 @@
 .offer-slider:not(.vid) .offer-track .offer-card { flex: 0 0 100%; border-radius: 14px; }
 
 /* Slider video: thấy 2 video mỗi lần, bấm/vuốt chuyển 1 video */
-.offer-slider.vid .offer-track { gap: 12px; }
-.offer-slider.vid .offer-track .offer-card { flex: 0 0 calc(50% - 6px); scroll-snap-align: start; }
+.offer-slider.vid .offer-track { gap: 4px; }
+.offer-slider.vid .offer-track .offer-card { flex: 0 0 calc(50% - 2px); scroll-snap-align: start; }
