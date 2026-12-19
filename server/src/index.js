@@ -15,6 +15,7 @@ import { publicProduct, resizeImage, servePoster } from './variants.js';
 import { buildOrder } from './order.js';
 import { sheetEnabled, syncOrder } from './sheet.js';
 import { sandboxEnabled, syncSandbox } from './sandbox.js';
+import { syncAdsReport } from './adsreport.js';
 import { ensureAdmin } from './auth.js';
 import { createAdminRouter } from './admin.js';
 import { mountPages } from './pages.js';
@@ -106,6 +107,7 @@ app.post('/api/orders', orderLimiter, async (req, res) => {
   // Chạy nền, khách không phải chờ
   syncOrder(saved);
   syncSandbox(saved);
+  syncAdsReport(saved);
 });
 
 app.use('/api', (req, res) => res.status(404).json({ message: 'Không tìm thấy' }));

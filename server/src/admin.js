@@ -11,6 +11,7 @@ import {
 import { STATUSES, computeStats, sinceDate } from './stats.js';
 import { sanitizeProduct } from './product-input.js';
 import { sheetEnabled, syncOrder } from './sheet.js';
+import { getAdsReportText, setAdsReportText } from './adsreport.js';
 import { sandboxEnabled, sandboxUrlFor, syncSandbox } from './sandbox.js';
 
 const PAGE_SIZE = 20;
@@ -61,6 +62,17 @@ export function createAdminRouter() {
     sheetEnabled: sheetEnabled(),
     sandboxEnabled: sandboxEnabled(),
   }));
+
+  router.get('/settings/adsreport', async (req, res) => res.json({ urls: await getAdsReportText() }));
+
+  router.put('/settings/adsreport', json, async (req, res) => {
+    try {
+      const urls = await setAdsReportText(req.body?.urls);
+      res.json({ urls: urls.join('\n') });
+    } catch (err) {
+      res.status(err.status || 500).json({ message: err.message });
+    }
+  });
 
   router.post('/logout', async (req, res) => {
     await endSession(req, res);

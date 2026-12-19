@@ -80,6 +80,37 @@ function Account() {
   );
 }
 
+function AdsReportLink() {
+  const [urls, setUrls] = useState('');
+  const [result, setResult] = useState({});
+
+  useEffect(() => {
+    api('/settings/adsreport').then((d) => setUrls(d.urls)).catch((error) => setResult({ error: error.message }));
+  }, []);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    try {
+      const d = await api('/settings/adsreport', { method: 'PUT', body: { urls } });
+      setUrls(d.urls);
+      setResult({ ok: d.urls ? 'Đã lưu. Đơn mới sẽ gửi sang AdsReport.' : 'Đã lưu. Không gửi đơn sang AdsReport.' });
+    } catch (error) {
+      setResult({ error: error.message });
+    }
+  };
+
+  return (
+    <form className="panel login" onSubmit={submit}>
+      <h2>Link API AdsReport</h2>
+      <p className="hint">Dán link lấy ở tab "Đơn hàng" của AdsReport. Mỗi đơn đặt thành công sẽ gửi sang đây (kèm ID chiến dịch, nhóm, quảng cáo) song song với Sandbox. Để trống để tắt. Nhiều link thì mỗi dòng một link.</p>
+      <label>Link API<textarea rows={3} placeholder="https://.../api/orders/ingest/..." value={urls} onChange={(e) => setUrls(e.target.value)} /></label>
+      {result.error && <p className="bad" role="alert">{result.error}</p>}
+      {result.ok && <p className="good" role="status">{result.ok}</p>}
+      <button className="btn primary">Lưu</button>
+    </form>
+  );
+}
+
 export default function Admin() {
   const path = usePath().replace(/\/$/, '');
   const [me, setMe] = useState(undefined); // undefined: đang kiểm tra, null: chưa đăng nhập
@@ -160,7 +191,7 @@ export default function Admin() {
           : active === '/admin/don-hang' ? <Orders me={me} />
           : active === '/admin/khach-hang' ? <Customers />
           : active === '/admin/san-pham' ? <Products go={go} />
-          : active === '/admin/tai-khoan' ? <Account />
+          : active === '/admin/tai-khoan' ? <><AdsReportLink /><Account /></>
           : <Dashboard go={go} />}
       </main>
     </div>

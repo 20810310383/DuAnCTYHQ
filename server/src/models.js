@@ -50,6 +50,9 @@ const sessionSchema = new mongoose.Schema({
 // Ảnh tải lên từ trang quản trị
 const imageSchema = new mongoose.Schema({ mime: String, data: Buffer }, { timestamps: true });
 
+const settingSchema = new mongoose.Schema({ key: { type: String, unique: true }, value: String }, { timestamps: true });
+
+export const Setting = mongoose.model('Setting', settingSchema);
 export const Admin = mongoose.model('Admin', adminSchema);
 export const Session = mongoose.model('Session', sessionSchema);
 export const Image = mongoose.model('Image', imageSchema);
