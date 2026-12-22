@@ -27,7 +27,7 @@ function topbar(product) {
   ].map(([v, label]) => `<div class="unit"><b>${String(v).padStart(2, '0')}</b><small>${label}</small></div>`).join('');
   const countdown = !left ? '' : `<div class="countdown">${units}</div>`;
   return `<header class="topbar"><div class="promo"><div class="promo-text"><strong><i class="promo-bolt" aria-hidden="true">⚡</i>${discount}</strong><span>${escape(product.promoText)}</span></div>${countdown}</div>`
-    + '<div class="brandbar"><a class="logo" href="/">${escape(product.contact?.shopName || 'KALAMITA')}</a><button type="button" class="pill-btn">Đặt hàng</button></div></header>';
+    + `<div class="brandbar"><a class="logo" href="/">${escape(product.contact?.shopName || 'KALAMITA')}</a><button type="button" class="pill-btn">Đặt hàng</button></div></header>`;
 }
 
 function slider(slide, size) {

@@ -10,6 +10,13 @@ import { publicProduct } from './variants.js';
 
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+export function googleTag(id) {
+  const tag = String(id || '').trim();
+  if (!/^(GTM|G|AW)-[A-Z0-9]{4,20}$/i.test(tag)) return '';
+  return `\n    <script async src="https://www.googletagmanager.com/gtm.js?id=${tag}"></script>`
+    + '\n    <script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag(\'js\', new Date());</script>';
+}
+
 export function renderPage(html, { title, description, url, image }, head = '') {
   const tags = [
     `<link rel="canonical" href="${escape(url)}" />`,
@@ -20,7 +27,10 @@ export function renderPage(html, { title, description, url, image }, head = '') 
     image && `<meta property="og:image" content="${escape(image)}" />`,
     head,
   ].filter(Boolean).join('\n    ');
+  // Thẻ Google (GTM): chỉ gắn khi .env của web đó có GOOGLE_TAG_ID, nên mỗi web một mã riêng
+  const gtag = googleTag(process.env.GOOGLE_TAG_ID);
   return html
+    .replace(/<head>/, () => `<head>${gtag}`)
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escape(title)}</title>`)
     .replace(/<meta\s+name="description"[^>]*>/, () => `<meta name="description" content="${escape(description)}" />`)
     .replace('</head>', () => `  ${tags}\n  </head>`);

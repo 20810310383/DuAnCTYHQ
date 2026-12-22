@@ -55,9 +55,10 @@ app.use(helmet({
       frameSrc: ["'self'", 'https://www.youtube-nocookie.com'],
       // Meta Pixel: đoạn mã inline trong index.html, tải fbevents.js và gửi sự kiện về facebook.com
       // Cho cả họ tên miền facebook.com / facebook.net để Pixel không bị chặn khi Meta đổi địa chỉ phụ
-      scriptSrc: ["'self'", "'unsafe-inline'", 'https://*.facebook.net', 'https://*.facebook.com'],
+      // Thẻ Google (GTM) tải gtm.js từ googletagmanager.com và gửi số liệu về các tên miền google
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https://*.facebook.net', 'https://*.facebook.com', 'https://www.googletagmanager.com'],
       imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
-      connectSrc: ["'self'", 'https://*.facebook.com', 'https://*.facebook.net'],
+      connectSrc: ["'self'", 'https://*.facebook.com', 'https://*.facebook.net', 'https://*.google-analytics.com', 'https://*.googletagmanager.com', 'https://*.google.com', 'https://*.doubleclick.net'],
     },
   },
   referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
