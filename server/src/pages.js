@@ -10,10 +10,12 @@ import { publicProduct } from './variants.js';
 
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export function googleTag(id) {
-  const tag = String(id || '').trim();
-  if (!/^(GTM|G|AW)-[A-Z0-9]{4,20}$/i.test(tag)) return '';
-  return `\n    <script async src="https://www.googletagmanager.com/gtm.js?id=${tag}"></script>`
+// Nhận một hoặc nhiều mã, ngăn cách bằng dấu phẩy (vd GTM-AAAA111,GTM-BBBB222)
+export function googleTag(ids) {
+  const tags = String(ids || '').split(',').map((t) => t.trim())
+    .filter((t) => /^(GTM|G|AW)-[A-Z0-9]{4,20}$/i.test(t));
+  if (!tags.length) return '';
+  return tags.map((tag) => `\n    <script async src="https://www.googletagmanager.com/gtm.js?id=${tag}"></script>`).join('')
     + '\n    <script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag(\'js\', new Date());</script>';
 }
 
