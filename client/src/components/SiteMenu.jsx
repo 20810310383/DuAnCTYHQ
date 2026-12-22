@@ -143,7 +143,7 @@ export default function SiteMenu({ product, products, onOrder }) {
           <div className="drawer" role="dialog" aria-modal="true" aria-label="Menu">
             <div className="drawer-head">
               <div>
-                <b className="logo">KALAMITA</b>
+                <b className="logo">{product.contact?.shopName || 'KALAMITA'}</b>
                 <small>Chính hãng <svg className="verified" viewBox="0 0 24 24" role="img" aria-label="Đã xác thực"><path d="M12 1l2.7 2.1 3.4-.2 1 3.3 2.8 1.900-1.100 3.200 1.100 3.200-2.800 1.900-1 3.300-3.400-.2L12 23l-2.700-2.100-3.400.2-1-3.300-2.800-1.900 1.100-3.200-1.100-3.200 2.800-1.900 1-3.300 3.400.2z"/><path d="M7.500 12.300l3 3 6-6.300"/></svg></small>
               </div>
               <button type="button" aria-label="Đóng menu" onClick={() => setDrawer(false)}>✕</button>

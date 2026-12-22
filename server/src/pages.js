@@ -30,7 +30,7 @@ function seo(req, product, pathname) {
   const origin = `${req.protocol}://${req.get('host')}`;
   const image = coverImage(product);
   return {
-    title: `${product.name} | Kalamita`,
+    title: `${product.name} | ${product.contact?.shopName || 'Kalamita'}`,
     description: String(product.lead || product.tagline || product.name).replace(/\s+/g, ' ').slice(0, 200),
     url: `${origin}${pathname}`,
     image: image ? new URL(image, origin).href : '',

@@ -69,7 +69,7 @@ export default function Store({ path }) {
 
   useEffect(() => {
     if (!product) return;
-    document.title = `${product.name} | Kalamita`;
+    document.title = `${product.name} | ${product.contact?.shopName || 'Kalamita'}`;
     document.querySelector('meta[name="description"]')?.setAttribute('content', product.lead || product.name);
   }, [product]);
 

@@ -251,7 +251,7 @@ export function Footer({ product }) {
     <footer className="footer">
       <div className="footer-inner footer-cols">
         <div className="footer-brand">
-          <div className="logo">KALAMITA</div>
+          <div className="logo">{contact.shopName || 'KALAMITA'}</div>
           {contact.slogan && <p className="footer-slogan">{contact.slogan}</p>}
           <ul className="footer-points">
             {product.orderPoints?.map((point, i) => (
@@ -296,7 +296,7 @@ export function Footer({ product }) {
       </div>
 
       <div className="footer-inner footer-bottom">
-        <span>© {new Date().getFullYear()} KALAMITA. Bảo lưu mọi quyền.</span>
+        <span>© {new Date().getFullYear()} {contact.shopName || 'KALAMITA'}. Bảo lưu mọi quyền.</span>
         <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Về đầu trang ↑</a>
       </div>
     </footer>
