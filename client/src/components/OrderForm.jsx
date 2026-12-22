@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { money } from '../utils.js';
 import { getTracking } from '../tracking.js';
+import { trackAdsConversion } from '../adsConversion.js';
 import { coverImage } from '../../../shared/media.js';
 import OrderSuccess from './OrderSuccess.jsx';
 import { Heading } from './Sections.jsx';
@@ -136,6 +137,8 @@ export default function OrderForm({ product, color, setColor, size, setSize, qua
           // "Hoàn tất đăng ký": sự kiện quảng cáo đang chọn để tối ưu
           window.fbq('track', 'CompleteRegistration', order);
         }
+        // Google Ads: mã chuyển đổi nhập trong admin của từng sản phẩm
+        trackAdsConversion(product.contact?.adsConversion, { value: data.total, transactionId: data.code });
         setCelebrate(true);
         setForm(empty);
         setPicked([]);

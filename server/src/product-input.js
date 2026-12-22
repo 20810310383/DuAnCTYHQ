@@ -213,6 +213,7 @@ export function sanitizeProduct(input = {}) {
     toastsHidden: Boolean(input.toastsHidden),
     contact: {
       shopName: text(contact.shopName, 60),
+      adsConversion: /^AW-\d+\/[\w-]+$/.test(text(contact.adsConversion, 80)) ? text(contact.adsConversion, 80) : '',
       shopLogo: image(contact.shopLogo),
       shopCity: text(contact.shopCity, 60),
       fanpage: /^https?:\/\/[^\s]+$/i.test(text(contact.fanpage, 300)) ? text(contact.fanpage, 300) : '',

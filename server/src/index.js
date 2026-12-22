@@ -56,9 +56,9 @@ app.use(helmet({
       // Meta Pixel: đoạn mã inline trong index.html, tải fbevents.js và gửi sự kiện về facebook.com
       // Cho cả họ tên miền facebook.com / facebook.net để Pixel không bị chặn khi Meta đổi địa chỉ phụ
       // Thẻ Google (GTM) tải gtm.js từ googletagmanager.com và gửi số liệu về các tên miền google
-      scriptSrc: ["'self'", "'unsafe-inline'", 'https://*.facebook.net', 'https://*.facebook.com', 'https://www.googletagmanager.com'],
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https://*.facebook.net', 'https://*.facebook.com', 'https://www.googletagmanager.com', 'https://www.googleadservices.com', 'https://googleads.g.doubleclick.net'],
       imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
-      connectSrc: ["'self'", 'https://*.facebook.com', 'https://*.facebook.net', 'https://*.google-analytics.com', 'https://*.googletagmanager.com', 'https://*.google.com', 'https://*.doubleclick.net'],
+      connectSrc: ["'self'", 'https://*.facebook.com', 'https://*.facebook.net', 'https://*.google-analytics.com', 'https://*.googletagmanager.com', 'https://*.google.com', 'https://*.doubleclick.net', 'https://*.googleadservices.com', 'https://*.googlesyndication.com'],
     },
   },
   referrerPolicy: { policy: 'strict-origin-when-cross-origin' },

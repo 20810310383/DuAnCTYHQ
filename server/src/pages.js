@@ -17,7 +17,17 @@ export function googleTag(id) {
     + '\n    <script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag(\'js\', new Date());</script>';
 }
 
-export function renderPage(html, { title, description, url, image }, head = '') {
+// Thẻ Google Ads gốc (gtag.js + config) của riêng sản phẩm, lấy từ mã chuyển đổi nhập trong admin.
+// Có sẵn trong HTML để Google xác minh thẻ; client dùng __adsLoaded để khỏi nạp lại lần nữa.
+export function adsTag(sendTo) {
+  const match = /^(AW-\d+)\/[\w-]+$/.exec(String(sendTo || '').trim());
+  if (!match) return '';
+  const id = match[1];
+  return `\n    <script async src="https://www.googletagmanager.com/gtag/js?id=${id}"></script>`
+    + `\n    <script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', '${id}');window.__adsLoaded = {'${id}': true};</script>`;
+}
+
+export function renderPage(html, { title, description, url, image, adsConversion }, head = '') {
   const tags = [
     `<link rel="canonical" href="${escape(url)}" />`,
     '<meta property="og:type" content="product" />',
@@ -30,7 +40,7 @@ export function renderPage(html, { title, description, url, image }, head = '') 
   // Thẻ Google (GTM): chỉ gắn khi .env của web đó có GOOGLE_TAG_ID, nên mỗi web một mã riêng
   const gtag = googleTag(process.env.GOOGLE_TAG_ID);
   return html
-    .replace(/<head>/, () => `<head>${gtag}`)
+    .replace(/<head>/, () => `<head>${gtag}${adsTag(adsConversion)}`)
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escape(title)}</title>`)
     .replace(/<meta\s+name="description"[^>]*>/, () => `<meta name="description" content="${escape(description)}" />`)
     .replace('</head>', () => `  ${tags}\n  </head>`);
@@ -44,6 +54,7 @@ function seo(req, product, pathname) {
     description: String(product.lead || product.tagline || product.name).replace(/\s+/g, ' ').slice(0, 200),
     url: `${origin}${pathname}`,
     image: image ? new URL(image, origin).href : '',
+    adsConversion: product.contact?.adsConversion,
   };
 }
 
