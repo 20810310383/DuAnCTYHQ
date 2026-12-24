@@ -3,6 +3,8 @@
 export const TRACKING_KEYS = [
   'campaign_id', 'adset_id', 'ad_id',
   'utm_id', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid',
+  // Google Ads tự gắn vào link: bấm quảng cáo Google phải ghi đè mã Facebook đã lưu trước đó
+  'gclid', 'gbraid', 'wbraid', 'gad_source', 'gad_campaignid',
 ];
 const STORE = 'ad_tracking';
 const LANDING = 'ad_landing';
