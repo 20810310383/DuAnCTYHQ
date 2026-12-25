@@ -80,6 +80,47 @@ function Account() {
   );
 }
 
+function GoogleTag() {
+  const [value, setValue] = useState(null);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    api('/settings/google-tag').then((r) => setValue(r.value)).catch((err) => setError(err.message));
+  }, []);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setDone('');
+    setBusy(true);
+    try {
+      const r = await api('/settings/google-tag', { method: 'PUT', body: { value } });
+      setValue(r.value);
+      setDone(r.value ? 'Đã lưu mã chung' : 'Đã lưu: không gắn mã chung');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form className="panel login" onSubmit={submit}>
+      <h1>Mã GTM chung</h1>
+      <p className="hint">Chỉ gắn vào trang của sản phẩm chưa điền mã GTM riêng. Để trống và bấm Lưu nếu không dùng mã chung.</p>
+      <label>
+        <span>Mã (vd GTM-ABC1234, nhiều mã ngăn cách bằng dấu phẩy)</span>
+        <input value={value ?? ''} disabled={value === null} onChange={(e) => setValue(e.target.value)} />
+      </label>
+      {error && <p className="bad" role="alert">{error}</p>}
+      {done && <p className="good" role="status">{done}</p>}
+      <button type="submit" className="btn primary" disabled={busy || value === null}>{busy ? 'Đang lưu...' : 'Lưu'}</button>
+    </form>
+  );
+}
+
 function AdsReportLink() {
   const [urls, setUrls] = useState('');
   const [result, setResult] = useState({});
@@ -191,7 +232,7 @@ export default function Admin() {
           : active === '/admin/don-hang' ? <Orders me={me} />
           : active === '/admin/khach-hang' ? <Customers />
           : active === '/admin/san-pham' ? <Products go={go} />
-          : active === '/admin/tai-khoan' ? <><AdsReportLink /><Account /></>
+          : active === '/admin/tai-khoan' ? <><GoogleTag /><AdsReportLink /><Account /></>
           : <Dashboard go={go} />}
       </main>
     </div>

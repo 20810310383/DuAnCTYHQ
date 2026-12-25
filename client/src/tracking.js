@@ -17,11 +17,13 @@ export function captureTracking() {
       const value = params.get(key);
       if (value) found[key] = value.slice(0, 200);
     }
-    // Có mã mới thì ghi đè; không có thì giữ mã đã lưu từ lần bấm quảng cáo trước
-    if (Object.keys(found).length) sessionStorage.setItem(STORE, JSON.stringify(found));
+    // Có mã mới thì ghi đè; không có thì giữ mã đã lưu từ lần bấm quảng cáo trước.
+    // Đổi sản phẩm là tải lại trang với đúng các mã cũ: không tính là lần bấm quảng cáo mới.
+    const codes = JSON.stringify(found);
+    const isAd = Object.keys(found).length > 0 && codes !== sessionStorage.getItem(STORE);
+    if (isAd) sessionStorage.setItem(STORE, codes);
     // Link khách vào: link quảng cáo bấm gần nhất (khớp với các mã ở trên),
     // khách không đến từ quảng cáo thì là trang đầu tiên họ mở. Trang quản trị không tính.
-    const isAd = Object.keys(found).length > 0;
     const isAdmin = window.location.pathname.startsWith('/admin');
     if (!isAdmin && (isAd || !sessionStorage.getItem(LANDING))) {
       sessionStorage.setItem(LANDING, window.location.href.slice(0, 1000));

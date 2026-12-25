@@ -12,6 +12,7 @@ import { STATUSES, computeStats, sinceDate } from './stats.js';
 import { sanitizeProduct } from './product-input.js';
 import { sheetEnabled, syncOrder } from './sheet.js';
 import { getAdsReportText, setAdsReportText } from './adsreport.js';
+import { getGoogleTag, setGoogleTag } from './tags.js';
 import { sandboxEnabled, sandboxUrlFor, syncSandbox } from './sandbox.js';
 
 const PAGE_SIZE = 20;
@@ -69,6 +70,17 @@ export function createAdminRouter() {
     try {
       const urls = await setAdsReportText(req.body?.urls);
       res.json({ urls: urls.join('\n') });
+    } catch (err) {
+      res.status(err.status || 500).json({ message: err.message });
+    }
+  });
+
+  // Mã GTM chung, dùng cho sản phẩm chưa có mã riêng (lưu trong database, thay cho GOOGLE_TAG_ID ở .env)
+  router.get('/settings/google-tag', async (req, res) => res.json({ value: await getGoogleTag() }));
+
+  router.put('/settings/google-tag', json, async (req, res) => {
+    try {
+      res.json({ value: await setGoogleTag(req.body?.value) });
     } catch (err) {
       res.status(err.status || 500).json({ message: err.message });
     }
@@ -209,8 +221,11 @@ export function createAdminRouter() {
 
     const source = req.body.copyFrom ? all.find((p) => p.slug === req.body.copyFrom) : null;
     if (req.body.copyFrom && !source) return notFound(res);
+    const base = source ?? blankProduct(name, all[0]?.contact);
     const data = {
-      ...(source ?? blankProduct(name, all[0]?.contact)),
+      ...base,
+      // Mã đo lường là riêng của từng sản phẩm: không chép sang sản phẩm mới, tránh đếm nhầm
+      contact: { ...base.contact, adsConversion: '', gtmId: '' },
       slug,
       aliases: [],
       name,

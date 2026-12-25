@@ -21,12 +21,13 @@ export function navigate(path, { replace = false } = {}) {
 
 export const productPath = (slug) => `/${slug}`;
 
-// Dùng cho thẻ <a>: vẫn mở được tab mới bằng Ctrl / chuột giữa
+// Thẻ <a> sang sản phẩm khác: tải lại cả trang (vẫn giữ tham số quảng cáo), vì mã GTM / Google Ads
+// của sản phẩm trước đã chạy thì không gỡ ra được. Vẫn mở được tab mới bằng Ctrl / chuột giữa.
 export const linkTo = (path) => ({
   href: path,
   onClick: (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
-    navigate(path);
+    if (path !== window.location.pathname) window.location.assign(path + window.location.search);
   },
 });

@@ -375,6 +375,7 @@ export default function ProductEditor({ slug, go }) {
       <Group id="contact" tab={tab}>
         <div className="fields">
           <Text label="Tên shop (chữ logo ở đầu trang, chân trang, thẻ fanpage)" {...sub('contact', 'shopName')} />
+          <Text label="Mã GTM của riêng sản phẩm này (vd GTM-ABC1234). Để trống thì dùng mã chung ở tab Tài khoản" {...sub('contact', 'gtmId')} />
           <Text label="Mã chuyển đổi Google Ads (send_to, vd AW-18537289740/9inlCO-xutIdEIywoodF). Để trống nếu không chạy" {...sub('contact', 'adsConversion')} />
           <MediaInput label="Logo shop (ảnh tròn)" imageOnly {...sub('contact', 'shopLogo')} />
           <Text label="Tỉnh / thành của shop" {...sub('contact', 'shopCity')} />

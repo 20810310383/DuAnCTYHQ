@@ -6,16 +6,20 @@ import path from 'node:path';
 import { coverImage, heroSizes, mediaType, sized, srcSet } from '../../shared/media.js';
 import { findProduct, listProducts, summary } from './products.js';
 import { shell } from './shell.js';
+import { getGoogleTag, parseTags } from './tags.js';
 import { publicProduct } from './variants.js';
 
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // Nhận một hoặc nhiều mã, ngăn cách bằng dấu phẩy (vd GTM-AAAA111,GTM-BBBB222)
 export function googleTag(ids) {
-  const tags = String(ids || '').split(',').map((t) => t.trim())
-    .filter((t) => /^(GTM|G|AW)-[A-Z0-9]{4,20}$/i.test(t));
+  const tags = parseTags(ids);
   if (!tags.length) return '';
-  return tags.map((tag) => `\n    <script async src="https://www.googletagmanager.com/gtm.js?id=${tag}"></script>`).join('')
+  // Đoạn mã chuẩn của GTM: ghi gtm.start trước khi nạp thì trigger "All Pages" mới chạy
+  const start = tags.some((t) => t.startsWith('GTM-'))
+    ? '\n    <script>window.dataLayer = window.dataLayer || [];window.dataLayer.push({\'gtm.start\':new Date().getTime(),event:\'gtm.js\'});</script>'
+    : '';
+  return start + tags.map((tag) => `\n    <script async src="https://www.googletagmanager.com/gtm.js?id=${tag}"></script>`).join('')
     + '\n    <script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag(\'js\', new Date());</script>';
 }
 
@@ -29,7 +33,7 @@ export function adsTag(sendTo) {
     + `\n    <script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', '${id}');window.__adsLoaded = {'${id}': true};</script>`;
 }
 
-export function renderPage(html, { title, description, url, image, adsConversion }, head = '') {
+export function renderPage(html, { title, description, url, image, adsConversion, tagIds }, head = '') {
   const tags = [
     `<link rel="canonical" href="${escape(url)}" />`,
     '<meta property="og:type" content="product" />',
@@ -39,8 +43,7 @@ export function renderPage(html, { title, description, url, image, adsConversion
     image && `<meta property="og:image" content="${escape(image)}" />`,
     head,
   ].filter(Boolean).join('\n    ');
-  // Thẻ Google (GTM): chỉ gắn khi .env của web đó có GOOGLE_TAG_ID, nên mỗi web một mã riêng
-  const gtag = googleTag(process.env.GOOGLE_TAG_ID);
+  const gtag = googleTag(tagIds);
   return html
     .replace(/<head>/, () => `<head>${gtag}${adsTag(adsConversion)}`)
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escape(title)}</title>`)
@@ -57,6 +60,7 @@ function seo(req, product, pathname) {
     url: `${origin}${pathname}`,
     image: image ? new URL(image, origin).href : '',
     adsConversion: product.contact?.adsConversion,
+    tagIds: product.contact?.gtmId,
   };
 }
 
@@ -84,10 +88,12 @@ export async function bootHead(product, others) {
 export function mountPages(app, dist) {
   const index = path.join(dist, 'index.html');
   // Đọc lại mỗi lần để build giao diện mới không cần khởi động lại server
-  const send = (res, meta, boot) => {
+  const send = async (res, meta, boot) => {
     res.set('Cache-Control', 'no-cache'); // trang luôn hỏi lại server để giá, ảnh mới hiện ngay
     if (!meta) return res.sendFile(index);
-    const html = renderPage(fs.readFileSync(index, 'utf8'), meta, boot?.head);
+    // Sản phẩm có mã riêng thì chỉ gắn mã đó; chưa điền mới dùng mã chung
+    const tagIds = parseTags(meta.tagIds).length ? meta.tagIds : await getGoogleTag();
+    const html = renderPage(fs.readFileSync(index, 'utf8'), { ...meta, tagIds }, boot?.head);
     res.type('html').send(boot ? html.replace('<div id="root"></div>', () => `<div id="root">${boot.body}</div>`) : html);
   };
   const query = (req) => req.originalUrl.slice(req.path.length);
@@ -104,7 +110,7 @@ export function mountPages(app, dist) {
   app.get('/', async (req, res) => {
     const all = await listProducts({ publishedOnly: true });
     const [first] = all;
-    send(res, first && seo(req, first, '/'), first && await bootHead(first, all));
+    await send(res, first && seo(req, first, '/'), first && await bootHead(first, all));
   });
 
   // Link kiểu cũ /san-pham/<slug>
@@ -115,7 +121,7 @@ export function mountPages(app, dist) {
     const product = slug === 'admin' || slug === 'xem-truoc' ? null : await findProduct(slug);
     if (!product?.published) return send(res);
     if (product.slug !== slug) return res.redirect(301, `/${product.slug}${query(req)}`);
-    send(res, seo(req, product, `/${product.slug}`), await bootHead(product, await listProducts({ publishedOnly: true })));
+    await send(res, seo(req, product, `/${product.slug}`), await bootHead(product, await listProducts({ publishedOnly: true })));
   });
 
   app.use((req, res) => send(res));

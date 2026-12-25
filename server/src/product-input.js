@@ -1,6 +1,7 @@
 // Lọc dữ liệu sản phẩm gửi lên từ trang quản trị: chỉ nhận đúng trường, đúng kiểu.
 import { randomBytes } from 'node:crypto';
 import { mediaType, youtubeId } from '../../shared/media.js';
+import { parseTags } from './tags.js';
 
 const text = (value, max = 200) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 const int = (value, max = 1_000_000_000) => {
@@ -213,6 +214,7 @@ export function sanitizeProduct(input = {}) {
     toastsHidden: Boolean(input.toastsHidden),
     contact: {
       shopName: text(contact.shopName, 60),
+      gtmId: parseTags(text(contact.gtmId, 200)).join(','),
       adsConversion: /^AW-\d+\/[\w-]+$/.test(text(contact.adsConversion, 80)) ? text(contact.adsConversion, 80) : '',
       shopLogo: image(contact.shopLogo),
       shopCity: text(contact.shopCity, 60),

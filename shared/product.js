@@ -135,6 +135,7 @@ export const defaultProduct = {
   contact: {
     shopName: 'KALAMITA',
     adsConversion: '',
+    gtmId: '',
     shopLogo: '/images/kalamita-logo.png',
     shopCity: 'Hà Nội',
     fanpage: 'https://web.facebook.com/profile.php?id=61583129894957',
